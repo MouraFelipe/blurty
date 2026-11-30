@@ -7,6 +7,7 @@ A versão web (GitHub Pages, `index.html` da raiz) continua funcionando como ant
 | Arquivo / pasta | Para que serve |
 |---|---|
 | `src/` + `src/build.py` | Código do jogo. O `build.py` gera o `index.html` da raiz (versão web). |
+| `scripts/build-index.mjs` | Faz o mesmo que o `build.py`, em Node (usado pelo `npm run build`, funciona no Windows sem Python). |
 | `scripts/build-web.mjs` | Copia para `www/` os arquivos que o app usa (index, manifest, sw, ícones), as fontes locais e o botão Voltar. |
 | `scripts/native-back.js` | Botão Voltar do Android (só no app). |
 | `www/` | Saída web para o Capacitor. É gerada pelo build e não vai para o Git. |
@@ -15,9 +16,12 @@ A versão web (GitHub Pages, `index.html` da raiz) continua funcionando como ant
 | `package.json` | Dependências do Capacitor e comandos (`npm run ...`). |
 
 ## O que precisa no computador
+- Git
 - Node.js 20 ou mais novo (testado com 22)
-- Python 3 (para o `src/build.py`)
 - Android Studio (com Android SDK 36) e Java 21, que já vem com o Android Studio
+- Python 3 só para rodar os testes automáticos (`tests/`); o build do app não precisa dele
+
+`node_modules/`, `www/`, `android/app/src/main/assets/public` e `android/capacitor-cordova-android-plugins` não vão para o Git: são criados pelo `npm install` e pelo `npm run cap:sync`. Por isso, **rode esses dois comandos antes de abrir o projeto no Android Studio**, senão o Gradle Sync falha.
 
 ## Comandos
 ```bash
@@ -53,7 +57,7 @@ O que a primeira compilação baixa (o Android Studio faz isso sozinho):
 ```bash
 npm run cap:sync
 cd android
-./gradlew assembleDebug        # no Windows: gradlew.bat assembleDebug
+./gradlew assembleDebug        # no Windows (PowerShell): .\gradlew.bat assembleDebug
 ```
 O APK sai no mesmo caminho: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
@@ -68,7 +72,7 @@ O APK sai no mesmo caminho: `android/app/build/outputs/apk/debug/app-debug.apk`.
 2. Abra o arquivo no celular e permita **instalar apps desconhecidos** quando ele pedir.
 
 **Roteiro do primeiro teste**
-- [ ] O app abre com o nome e o ícone do Blurty.
+- [ ] O app aparece com o nome **Blurty** e o ícone do Dino; a tela de abertura mostra o Dino no fundo verde-claro.
 - [ ] Escolher mascote e idioma.
 - [ ] Jogar uma fase do Bloco 1.
 - [ ] Abrir as abas Aprender, Jogos, Progresso, Conquistas e Perfil.

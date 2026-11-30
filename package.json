@@ -4,7 +4,7 @@
   "private": true,
   "description": "Blurty it out! Aprenda idiomas jogando. Versão web (GitHub Pages) e app Android (Capacitor).",
   "scripts": {
-    "build": "python3 src/build.py && node scripts/build-web.mjs",
+    "build": "node scripts/build-index.mjs && node scripts/build-web.mjs",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:open": "npx cap open android",
     "android:run": "npm run cap:sync && npx cap run android"
