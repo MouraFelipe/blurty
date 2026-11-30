@@ -190,24 +190,35 @@ const STOP = new Set("the a an and or but to of in on at for is are was were be 
 const clean = w => w.toLowerCase().replace(/[^a-zà-ÿßäöü'’-]/gi,"").replace(/’/g,"'");
 function sentencePool(){
   const out=[], seen=new Set();
-  CUR.blocks.filter(b=>blockOpen(b)).forEach(b=>b.phases.forEach(p=>p.reading.forEach(x=>{
+  const add=(x, from)=>{
     if(!x.ex || /…|\.\.\./.test(x.ex) || seen.has(x.ex)) return; seen.add(x.ex);
-    const words=x.ex.split(" "), keys=words.filter((w,k)=>!(k>0 && /^[A-ZÄÖÜ]/.test(w) && CUR.id!=="de")).map(clean).filter(w=>w.length>=3 && !STOP.has(w));
+    const words=x.ex.split(" "), keys=[...new Set(words.filter((w,k)=>!(k>0 && /^[A-ZÄÖÜ]/.test(w) && CUR.id!=="de")).map(clean).filter(w=>w.length>=3 && !STOP.has(w)))];
     if(!keys.length) return;
-    out.push({en:x.ex, pt:x.pt.replace(/\s*\(.*?\)/g,"").replace(/\s+([.,!?])/g,"$1").trim(), words, key:keys.sort((a,b)=>b.length-a.length)[0], from:b.title});
-  })));
+    /* a palavra do mascote varia: sorteia entre as palavras importantes da frase */
+    out.push({en:x.ex, pt:x.pt.replace(/\s*\(.*?\)/g,"").replace(/\s+([.,!?])/g,"$1").trim(), words, keys, key:keys[Math.random()*keys.length|0], from});
+  };
+  CUR.blocks.filter(b=>blockOpen(b)).forEach(b=>b.phases.forEach(p=>p.reading.forEach(x=>add(x, b.title))));
+  if(CUR.id==="en" && typeof TRAIN_EN!=="undefined") TRAIN_EN.forEach(x=>add(x, "Treino"));
   return out;
 }
+/* falas do treino sem repetir em sequência */
+const _tbags={};
+function pickLine(kind){ const list=TRAIN_TALK[kind];
+  if(!_tbags[kind] || !_tbags[kind].length) _tbags[kind]=shuffle(list.map((_,i)=>i));
+  return list[_tbags[kind].pop()]; }
 function startSentence(lv){
   const cfg=SENT_CFG[lv], pool=sentencePool();
   let fit=pool.filter(s=>s.words.length>=cfg.min && s.words.length<=cfg.max);
   if (fit.length<cfg.rounds) fit=pool.slice().sort((a,b)=>(lv==="easy"?a.words.length-b.words.length:b.words.length-a.words.length)).slice(0,Math.max(cfg.rounds,fit.length));
-  const picks=shuffle(fit).slice(0,cfg.rounds);
+  /* evita repetir as frases das últimas rodadas */
+  const recent=new Set(S.trainSeen||[]), fresh=shuffle(fit.filter(s=>!recent.has(s.en))), old=shuffle(fit.filter(s=>recent.has(s.en)));
+  const picks=fresh.concat(old).slice(0,cfg.rounds);
+  S.trainSeen=(S.trainSeen||[]).filter(e=>!picks.some(s=>s.en===e)).concat(picks.map(s=>s.en)).slice(-80); persist();
   G={game:"sentence", lv, cfg, pool, picks, k:0, ok:0, n:0, res:[]};
   sentenceIntro();
 }
 function sentenceIntro(){
-  const l=[`Training time! I say a word, you build a real sentence with it.`, `Hora do treino! Eu falo uma palavra e você monta uma frase de verdade com ela.`];
+  const l=CUR.id==="en" && typeof TRAIN_TALK!=="undefined" ? pickLine("intro") : [`Training time! I say a word, you build a real sentence with it.`, `Hora do treino! Eu falo uma palavra e você monta uma frase de verdade com ela.`];
   app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:0%"></i></div><div class="qcount">0/${G.picks.length}</div></div>
     <div class="end" style="padding-top:8px">${mbox("excited")}<h2>Treino com ${esc(MASCOTS[M()].name)}</h2><div class="sub">${GAME_LEVELS.find(x=>x.id===G.lv).name} · ${G.picks.length} frases · acerte ${G.cfg.need} para vencer</div>
       <div class="bubble">${esc(l[0])}<small>${esc(l[1])}</small></div>
@@ -219,11 +230,13 @@ function sentenceIntro(){
 function sentenceQ(){
   if (G.k>=G.picks.length) return finishSentence();
   const s=G.cur=G.picks[G.k], cfg=G.cfg;
+  const ask=CUR.id!=="en" || typeof TRAIN_TALK==="undefined" ? ["Your word is:", "Monte uma frase com"]
+    : (G.k===G.picks.length-1 ? (l=>[l[0]+" Your word is:", l[1]+" Monte com"])(pickLine("last")) : pickLine("ask"));
   const mine=new Set(s.words.map(clean));
   const fakes=shuffle([...new Set(G.pool.flatMap(o=>o.words).filter(w=>!mine.has(clean(w)) && clean(w).length>1))]).slice(0,cfg.fake);
   const pieces=shuffle(s.words.concat(fakes));
   app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${G.k/G.picks.length*100}%"></i></div><div class="qcount">${G.k+1}/${G.picks.length}</div></div>
-    <div class="q"><div class="gsay">${mbox("welcome")}<div class="bubble left">Your word is: <b class="kw">${esc(s.key)}</b> <button class="spk" data-say="${esc(s.key)}" style="width:26px;height:26px;font-size:12px;vertical-align:middle" aria-label="Ouvir">🔊</button><small>Monte uma frase com “${esc(s.key)}”</small></div></div>
+    <div class="q"><div class="gsay">${mbox(["welcome","thinking","excited","encourage"][G.k%4])}<div class="bubble left">${esc(ask[0])} <b class="kw">${esc(s.key)}</b> <button class="spk" data-say="${esc(s.key)}" style="width:26px;height:26px;font-size:12px;vertical-align:middle" aria-label="Ouvir">🔊</button><small>${esc(ask[1])} “${esc(s.key)}”</small></div></div>
       ${cfg.pt?`<div class="sit"><span>🇧🇷</span><span>${esc(s.pt)}</span></div>`:""}
       <h3>Monte a frase</h3>
       <div id="body"><div class="slot" id="slot"></div><div class="bank">${pieces.map(w=>`<button class="w">${esc(w)}</button>`).join("")}</div></div></div>

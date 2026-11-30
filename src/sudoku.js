@@ -5,7 +5,9 @@
    quando você completa uma, ela acende, entra na lista e ganha o botão ? com o significado.
    Vence quem completa o sudoku; cada palavra achada dá XP extra.
    ========================================================= */
-const SDK_HINTS = 3, SDK_WORD_XP = 3;
+/* dicas por nível (o Fácil ajuda mais) */
+const SDK_HINTS_BY = {easy:6, medium:4, hard:3}, SDK_WORD_XP = 3;
+const sdkHints = () => SDK_HINTS_BY[G.lv]||3;
 function startSudoku(lv){
   const P=sdkMake(lv);
   G={game:"sudoku", lv, P, g:P.puz.slice(), sel:P.puz.findIndex(v=>!v), hints:0, ok:0, n:0, msg:null, got:new Set(), meanW:null};
@@ -43,7 +45,7 @@ function sudokuScreen(){
       <div class="keys">${keys.map(k=>`<button class="key ${used(k.v)>=9?"full":""}" data-k="${k.v}">${k.L}</button>`).join("")}<button class="key del" data-k="0" aria-label="Apagar">⌫</button></div>
       <div class="gfound">${gotW.length?gotW.map(wordChip).join(""):`<span class="empty">As palavras que você formar aparecem aqui.</span>`}</div>
       <div id="mean">${G.meanW?meanHTML(G.meanW):""}</div>
-      <div class="grow-row small"><button class="btn ghost" id="hint">💡 Dica (${SDK_HINTS-G.hints})</button><button class="btn ghost" id="giveup">Terminar</button></div>
+      <div class="grow-row small"><button class="btn ghost" id="hint">💡 Dica (${sdkHints()-G.hints})</button><button class="btn ghost" id="giveup">Terminar</button></div>
     </div></div>`;
   document.getElementById("quit").onclick=quitGame;
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ G.sel=+b.dataset.c; sfx.tap(); sudokuScreen(); });
@@ -62,7 +64,7 @@ function sudokuPut(v){
   sudokuCheck();
 }
 function sudokuHint(){
-  if(G.hints>=SDK_HINTS){ toast("Você já usou as 3 dicas"); sfx.no(); return; }
+  if(G.hints>=sdkHints()){ toast(`Você já usou as ${sdkHints()} dicas`); sfx.no(); return; }
   let i=G.sel; if(i<0 || G.P.puz[i] || G.g[i]===G.P.sol[i]) i=G.g.findIndex((v,k)=>v!==G.P.sol[k]);
   if(i<0) return;
   G.hints++; G.g[i]=G.P.sol[i]; G.sel=i; sfx.ok(); G.mood="happy";
