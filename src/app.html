@@ -228,6 +228,47 @@
   .nav button{flex:1;padding:7px 0;border-radius:12px;font-weight:900;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px}
   .nav button .i{font-size:21px;filter:grayscale(1);opacity:.55}
   .nav button .mi{width:26px;height:26px}
+  /* ----- minijogos ----- */
+  .ghead{margin:14px 16px 4px}.ghead h2{margin:0;font-size:26px}.ghead span{color:var(--muted);font-weight:700;font-size:14px}
+  .gcard{margin:12px 16px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+  .gcard .gh{display:flex;gap:12px;align-items:center}.gcard .ge{font-size:34px}.gcard h3{margin:0;font-size:21px;line-height:1.1}.gcard .gh small{color:var(--muted);font-weight:800}
+  .gcard p{margin:8px 0 12px;color:var(--muted);font-weight:700;font-size:14px;line-height:1.4}
+  .glvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .glv{background:var(--soft);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:1px}
+  .glv .e{font-size:22px}.glv b{font-size:15px}.glv small{font-size:11px;color:var(--muted);font-weight:800;text-align:center}
+  .glv.locked{opacity:.6;background:transparent;border-style:dashed}
+  .gplay{padding:0 16px 40px}
+  .gsay{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.gsay .mbox{width:74px;height:74px}.gsay .bubble{flex:1}
+  .gsay .kw{font-size:19px;color:var(--accent)}
+  .gword{text-align:center;font-family:"Baloo 2",sans-serif;font-size:30px;letter-spacing:.12em;min-height:46px;font-weight:800}
+  .gword.empty{font-family:Nunito,sans-serif;font-size:14px;letter-spacing:0;color:var(--muted);padding-top:12px}
+  .grid{display:grid;gap:8px;margin:6px auto 14px}
+  .gl{aspect-ratio:1;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;font-family:"Baloo 2",sans-serif;font-size:30px;font-weight:800;transition:transform .1s}
+  .gl.on{background:var(--accent);color:#fff;border-color:var(--accent-d);transform:scale(.96)}
+  .gl.far{opacity:.45}
+  .grow-row{display:flex;gap:10px}.grow-row .btn{flex:1}.grow-row.small .btn{padding:10px;font-size:14px}
+  .gfound{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}.gfound .w{font-size:15px;padding:6px 11px}
+  .gfound.end-list small{width:100%;color:var(--muted);font-weight:800}
+  .wq{display:inline-flex}.wq .w{border-top-right-radius:0;border-bottom-right-radius:0;border-right:none}
+  .wq .q{background:var(--soft);border:2px solid var(--line);border-bottom-width:4px;border-radius:0 12px 12px 0;padding:0 11px;font-weight:900;font-size:15px;color:var(--accent)}
+  .mcloud{display:flex;align-items:center;gap:8px;margin:4px 0 10px;text-align:left;animation:in .25s ease}.mcloud .mbox{width:56px;height:56px}.mcloud .bubble{flex:1}.mcloud .bubble b{font-size:18px}
+  .gl.hid{background:var(--tint);color:var(--muted);border-style:dashed}
+  .gl.reveal{animation:pop .5s ease}
+  /* English Sudoku */
+  .sdk-count{text-align:center;font-weight:800;color:var(--muted);margin:0 0 8px}.sdk-count b{color:var(--ink)}
+  .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,396px);margin:0 auto 12px;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+  .sc{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);font-family:"Baloo 2",sans-serif;font-size:clamp(17px,5vw,23px);font-weight:700;color:var(--accent);padding:0;min-width:0;line-height:1}
+  .sc.br{border-right:2.5px solid var(--ink)}.sc.bb{border-bottom:2.5px solid var(--ink)}
+  .sc:nth-child(9n){border-right:none}.sc:nth-child(n+73){border-bottom:none}
+  .sc.fx{color:var(--ink);font-weight:800}
+  .sc.peer{background:var(--soft)}
+  .sc.lit{background:#FFF1C7;color:#8A6A12}.sc.lit.fx{color:#5C4708}
+  .sc.same{background:#E4ECF5}
+  .sc.sel{background:var(--accent);color:#fff}
+  .sc.bad{color:var(--no);background:var(--no-l)}.sc.sel.bad{background:var(--no);color:#fff}
+  .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:0 auto 12px;max-width:420px}
+  .key{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:9px 0;font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:800}
+  .key.full{opacity:.35}.key.del{font-size:19px}
   .nav button.on{color:var(--accent);background:var(--soft)}
   .nav button.on .i{filter:none;opacity:1}
 
@@ -477,7 +518,7 @@ const myReview = ()=>Object.keys(S.review).filter(id=>QUESTIONS[id] && QUESTIONS
 const KEY = "blurty-v2";
 const fresh = ()=>({profile:{mascot:null, skin:null, accessories:[]}, phases:{}, xp:0, streak:0, best:0, last:null,
                      days:{}, history:[], review:{}, achieved:{}, stats:{answered:0, correct:0, cleared:0}, challenges:{}, items:[], tipN:0,
-                     course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}});
+                     course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}, games:{grid:{}, sentence:{}, sudoku:{}}});
 let S = fresh(), storageOK = true;
 try{ const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); }catch(e){ storageOK = false; }
 S.stats = Object.assign({answered:0, correct:0, cleared:0}, S.stats);
@@ -493,6 +534,8 @@ if (!S.xpBy || typeof S.xpBy!=="object") S.xpBy = {en:S.xp||0};
 if (!S.tipBy || typeof S.tipBy!=="object") S.tipBy = {en:S.tipN||0};
 setCourse(S.course);
 if (!S.mastery || typeof S.mastery!=="object") S.mastery = {};
+if (!S.games || typeof S.games!=="object") S.games = {};
+["grid","sentence","sudoku"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
 /* desbloqueio por dia: guarda o dia em que cada bloco foi concluído. Blocos já concluídos antes desta regra contam como de outro dia (nada fica travado para quem já jogava) */
 if (!S.blockAt || typeof S.blockAt!=="object") S.blockAt = {};
 Object.values(COURSES).forEach(co=>co.blocks.forEach(b=>{ if(!S.blockAt[b.id] && b.phases.every(p=>S.phases[p.id] && S.phases[p.id].stars)) S.blockAt[b.id]="0000-00-00"; }));
@@ -629,6 +672,8 @@ const ACH = [
   {id:"de1",    e:"🇩🇪", t:"Erste Gespräche",     d:"Conclua o Bloco 1 de alemão", ok:()=>DE_BLOCK1.phases.every(p=>done(p.id))},
   {id:"poly",   e:"🌍", t:"Poliglota",           d:"Conclua fases em 2 idiomas",  ok:()=>Object.values(COURSES).filter(co=>co.blocks.some(b=>b.phases.some(p=>done(p.id)))).length>=2},
   {id:"gift",   e:"🎁", t:"Presente aberto",     d:"Vença um desafio surpresa",   ok:()=>Object.values(S.challenges).some(x=>x && x.won)},
+  {id:"games",  e:"🎮", t:"Hora do jogo",        d:"Vença um minijogo",           ok:()=>Object.values(S.games).some(g=>Object.values(g).some(n=>n>0))},
+  {id:"gamepro",e:"💎", t:"Mestre dos jogos",    d:"Abra o Difícil em todos os minijogos", ok:()=>Object.keys(GAMES).every(g=>levelOpen(g,2))},
   {id:"master", e:"🎓", t:"Domínio",             d:"Passe em um teste de domínio", ok:()=>masteredCount()>=1},
   {id:"ten",    e:"✍️", t:"10 exercícios",       d:"Responda 10 exercícios",       ok:()=>S.stats.answered>=10},
   {id:"st3",    e:"🔥", t:"3 dias seguidos",     d:"Estude 3 dias em sequência",   ok:()=>(S.best||0)>=3},
@@ -681,14 +726,14 @@ function appbar(){
 }
 function nav(){
   const b=(id,i,l)=>`<button class="${tab===id?"on":""}" data-tab="${id}">${i}${l}</button>`;
-  return `<div class="nav">${b("map",'<span class="i">🗺️</span>',"Aprender")}${b("prog",'<span class="i">📈</span>',"Progresso")}${b("ach",'<span class="i">🏆</span>',"Conquistas")}${b("me",`<span class="mi">${mascotSVG(M(),"idle",{accessories:S.profile.accessories})}</span>`,"Perfil")}</div>`;
+  return `<div class="nav">${b("map",'<span class="i">🗺️</span>',"Aprender")}${b("games",'<span class="i">🎮</span>',"Jogos")}${b("prog",'<span class="i">📈</span>',"Progresso")}${b("ach",'<span class="i">🏆</span>',"Conquistas")}${b("me",`<span class="mi">${mascotSVG(M(),"idle",{accessories:S.profile.accessories})}</span>`,"Perfil")}</div>`;
 }
 function bindNav(){ app.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{ tab=x.dataset.tab; sfx.tap(); render(); window.scrollTo(0,0); });
   const lb=document.getElementById("lang"); if(lb) lb.onclick=()=>{ sfx.tap(); langScreen("change"); }; }
 function render(){
   if (!M()) return pickScreen("first");
   applyTheme(M());
-  ({map:mapScreen, prog:progScreen, ach:achScreen, me:meScreen})[tab]();
+  ({map:mapScreen, games:gamesScreen, prog:progScreen, ach:achScreen, me:meScreen})[tab]();
 }
 
 function mapScreen(){
@@ -1204,6 +1249,14 @@ function finishReview(){
     </div><div class="foot"><button class="btn" id="map">Voltar ao mapa</button></div></div>`;
   sfx.win(); confetti(); document.getElementById("map").onclick=quit;
 }
+
+/*WORDS_EN*/
+
+/*MINIGAMES*/
+
+/*SUDOKU_CORE*/
+
+/*SUDOKU*/
 
 render();
 </script>
