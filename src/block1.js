@@ -136,7 +136,4 @@ const BLOCK1 = {
   ]
 };
 
-const UPCOMING = [
-  {title: "Travel Talk", pt: "Aeroporto, hotel e imprevistos", level: "Intermediário", emoji: "✈️"},
-  {title: "Real Opinions", pt: "Opinar, concordar e argumentar", level: "Avançado", emoji: "🗣️"}
-];
+const UPCOMING = [];   // os próximos blocos já estão no mapa (liberação por data em RELEASE, em src/app.html)
