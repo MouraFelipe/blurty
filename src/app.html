@@ -228,6 +228,47 @@
   .nav button{flex:1;padding:7px 0;border-radius:12px;font-weight:900;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px}
   .nav button .i{font-size:21px;filter:grayscale(1);opacity:.55}
   .nav button .mi{width:26px;height:26px}
+  /* ----- minijogos ----- */
+  .ghead{margin:14px 16px 4px}.ghead h2{margin:0;font-size:26px}.ghead span{color:var(--muted);font-weight:700;font-size:14px}
+  .gcard{margin:12px 16px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+  .gcard .gh{display:flex;gap:12px;align-items:center}.gcard .ge{font-size:34px}.gcard h3{margin:0;font-size:21px;line-height:1.1}.gcard .gh small{color:var(--muted);font-weight:800}
+  .gcard p{margin:8px 0 12px;color:var(--muted);font-weight:700;font-size:14px;line-height:1.4}
+  .glvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .glv{background:var(--soft);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:1px}
+  .glv .e{font-size:22px}.glv b{font-size:15px}.glv small{font-size:11px;color:var(--muted);font-weight:800;text-align:center}
+  .glv.locked{opacity:.6;background:transparent;border-style:dashed}
+  .gplay{padding:0 16px 40px}
+  .gsay{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.gsay .mbox{width:74px;height:74px}.gsay .bubble{flex:1}
+  .gsay .kw{font-size:19px;color:var(--accent)}
+  .gword{text-align:center;font-family:"Baloo 2",sans-serif;font-size:30px;letter-spacing:.12em;min-height:46px;font-weight:800}
+  .gword.empty{font-family:Nunito,sans-serif;font-size:14px;letter-spacing:0;color:var(--muted);padding-top:12px}
+  .grid{display:grid;gap:8px;margin:6px auto 14px}
+  .gl{aspect-ratio:1;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;font-family:"Baloo 2",sans-serif;font-size:30px;font-weight:800;transition:transform .1s}
+  .gl.on{background:var(--accent);color:#fff;border-color:var(--accent-d);transform:scale(.96)}
+  .gl.far{opacity:.45}
+  .grow-row{display:flex;gap:10px}.grow-row .btn{flex:1}.grow-row.small .btn{padding:10px;font-size:14px}
+  .gfound{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}.gfound .w{font-size:15px;padding:6px 11px}
+  .gfound.end-list small{width:100%;color:var(--muted);font-weight:800}
+  .wq{display:inline-flex}.wq .w{border-top-right-radius:0;border-bottom-right-radius:0;border-right:none}
+  .wq .q{background:var(--soft);border:2px solid var(--line);border-bottom-width:4px;border-radius:0 12px 12px 0;padding:0 11px;font-weight:900;font-size:15px;color:var(--accent)}
+  .mcloud{display:flex;align-items:center;gap:8px;margin:4px 0 10px;text-align:left;animation:in .25s ease}.mcloud .mbox{width:56px;height:56px}.mcloud .bubble{flex:1}.mcloud .bubble b{font-size:18px}
+  .gl.hid{background:var(--tint);color:var(--muted);border-style:dashed}
+  .gl.reveal{animation:pop .5s ease}
+  /* English Sudoku */
+  .sdk-count{text-align:center;font-weight:800;color:var(--muted);margin:0 0 8px}.sdk-count b{color:var(--ink)}
+  .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,396px);margin:0 auto 12px;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+  .sc{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);font-family:"Baloo 2",sans-serif;font-size:clamp(17px,5vw,23px);font-weight:700;color:var(--accent);padding:0;min-width:0;line-height:1}
+  .sc.br{border-right:2.5px solid var(--ink)}.sc.bb{border-bottom:2.5px solid var(--ink)}
+  .sc:nth-child(9n){border-right:none}.sc:nth-child(n+73){border-bottom:none}
+  .sc.fx{color:var(--ink);font-weight:800}
+  .sc.peer{background:var(--soft)}
+  .sc.lit{background:#FFF1C7;color:#8A6A12}.sc.lit.fx{color:#5C4708}
+  .sc.same{background:#E4ECF5}
+  .sc.sel{background:var(--accent);color:#fff}
+  .sc.bad{color:var(--no);background:var(--no-l)}.sc.sel.bad{background:var(--no);color:#fff}
+  .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:0 auto 12px;max-width:420px}
+  .key{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:9px 0;font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:800}
+  .key.full{opacity:.35}.key.del{font-size:19px}
   .nav button.on{color:var(--accent);background:var(--soft)}
   .nav button.on .i{filter:none;opacity:1}
 
@@ -415,6 +456,14 @@
 
 /*BLOCK3*/
 
+/*BLOCK4*/
+
+/*BLOCK5*/
+
+/*BLOCK6*/
+
+/*BLOCK7*/
+
 /*CHALLENGES*/
 
 /*DE_BLOCK1*/
@@ -440,9 +489,12 @@ const EN_TIPS = [
    Cada idioma tem os seus blocos, dicas e voz. O jogador pode estudar mais de um:
    o XP de todos soma no total (S.xp) e fica separado por idioma em S.xpBy (para o ranking). */
 const COURSES = {
-  en: {id:"en", flag:"🇺🇸", name:"Inglês", native:"English", lang:"en-US", blocks:[BLOCK1, BLOCK2, BLOCK3], upcoming:UPCOMING, tips:EN_TIPS},
+  en: {id:"en", flag:"🇺🇸", name:"Inglês", native:"English", lang:"en-US", blocks:[BLOCK1, BLOCK2, BLOCK3, BLOCK4, BLOCK5, BLOCK6, BLOCK7], upcoming:UPCOMING, tips:EN_TIPS},
   de: {id:"de", flag:"🇩🇪", name:"Alemão", native:"Deutsch", lang:"de-DE", blocks:[DE_BLOCK1], upcoming:DE_UPCOMING, tips:DE_TIPS, msgs:DE_MSGS}
 };
+/* liberação por data: o bloco só fica disponível para os jogadores a partir deste dia (data do aparelho).
+   Vale junto com a regra de um bloco por dia. Para liberar mais cedo, é só trocar ou apagar a data. */
+const RELEASE = {b5:"2026-11-30", b6:"2026-12-01", b7:"2026-12-02"};
 const SOON_COURSES = [{flag:"🇯🇵", name:"Japonês", native:"日本語"}, {flag:"🇮🇹", name:"Italiano", native:"Italiano"}];
 const PASS = 2/3;                             // acertos mínimos para concluir a fase (2 de 3)
 const PHASES = {};
@@ -466,7 +518,7 @@ const myReview = ()=>Object.keys(S.review).filter(id=>QUESTIONS[id] && QUESTIONS
 const KEY = "blurty-v2";
 const fresh = ()=>({profile:{mascot:null, skin:null, accessories:[]}, phases:{}, xp:0, streak:0, best:0, last:null,
                      days:{}, history:[], review:{}, achieved:{}, stats:{answered:0, correct:0, cleared:0}, challenges:{}, items:[], tipN:0,
-                     course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}});
+                     course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}, games:{grid:{}, sentence:{}, sudoku:{}}});
 let S = fresh(), storageOK = true;
 try{ const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); }catch(e){ storageOK = false; }
 S.stats = Object.assign({answered:0, correct:0, cleared:0}, S.stats);
@@ -482,6 +534,8 @@ if (!S.xpBy || typeof S.xpBy!=="object") S.xpBy = {en:S.xp||0};
 if (!S.tipBy || typeof S.tipBy!=="object") S.tipBy = {en:S.tipN||0};
 setCourse(S.course);
 if (!S.mastery || typeof S.mastery!=="object") S.mastery = {};
+if (!S.games || typeof S.games!=="object") S.games = {};
+["grid","sentence","sudoku"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
 /* desbloqueio por dia: guarda o dia em que cada bloco foi concluído. Blocos já concluídos antes desta regra contam como de outro dia (nada fica travado para quem já jogava) */
 if (!S.blockAt || typeof S.blockAt!=="object") S.blockAt = {};
 Object.values(COURSES).forEach(co=>co.blocks.forEach(b=>{ if(!S.blockAt[b.id] && b.phases.every(p=>S.phases[p.id] && S.phases[p.id].stars)) S.blockAt[b.id]="0000-00-00"; }));
@@ -581,11 +635,13 @@ function equip(id){ S.profile.accessories = withItem(id); persist(); }
 function unequip(id){ S.profile.accessories = S.profile.accessories.filter(a=>a!==id); persist(); }
 function goNext(nx){ nx.type==="review" ? startReview() : nx.type==="challenge" ? startChallenge(nx.c.id) : nx.type==="mastery" ? startMastery(nx.b.id) : startPhase(nx.p.id); }
 /* um bloco novo só abre no dia seguinte ao que o anterior foi concluído: estimula jogar todo dia */
-function blockOpen(b){ const bl=COURSES[PHASES[b.phases[0].id].course].blocks, bi=bl.indexOf(b); if(bi<=0) return true;
+const releaseWait = b => !!(RELEASE[b.id] && dayStr()<RELEASE[b.id]);
+const releaseTxt = b => { const d=RELEASE[b.id]; return d===dayStr(new Date(Date.now()+864e5)) ? "amanhã" : `em ${d.slice(8,10)}/${d.slice(5,7)}`; };
+function blockOpen(b){ if(releaseWait(b)) return false; const bl=COURSES[PHASES[b.phases[0].id].course].blocks, bi=bl.indexOf(b); if(bi<=0) return true;
   const pv=bl[bi-1]; if(!blockDone(pv)) return false;
   if(b.phases.some(p=>done(p.id))) return true;            // já começou: nunca trava de novo
   const at=S.blockAt[pv.id]; return !at || at<dayStr(); }
-const waitingDay = b => { const bl=COURSES[PHASES[b.phases[0].id].course].blocks, bi=bl.indexOf(b); return bi>0 && blockDone(bl[bi-1]) && !blockOpen(b); };
+const waitingDay = b => { const bl=COURSES[PHASES[b.phases[0].id].course].blocks, bi=bl.indexOf(b); return !releaseWait(b) && bi>0 && blockDone(bl[bi-1]) && !blockOpen(b); };
 function unlocked(id){ const {b,i}=PHASES[id]; return i===0 ? blockOpen(b) : done(b.phases[i-1].id); }
 function timeToMidnight(){ const n=new Date(), m=new Date(n); m.setHours(24,0,0,0); const min=Math.max(1,Math.ceil((m-n)/6e4)), h=Math.floor(min/60);
   return h?`${h}h${min%60?` ${min%60}min`:""}`:`${min}min`; }
@@ -609,9 +665,15 @@ const ACH = [
   {id:"b1",     e:"👋", t:"First Conversations", d:"Conclua o Bloco 1",           ok:()=>BLOCK1.phases.every(p=>done(p.id))},
   {id:"b2",     e:"☀️", t:"Daily Life",          d:"Conclua o Bloco 2",           ok:()=>BLOCK2.phases.every(p=>done(p.id))},
   {id:"b3",     e:"🛍️", t:"Out and About",       d:"Conclua o Bloco 3",           ok:()=>BLOCK3.phases.every(p=>done(p.id))},
+  {id:"b4",     e:"✈️", t:"Travel Talk",         d:"Conclua o Bloco 4",           ok:()=>BLOCK4.phases.every(p=>done(p.id))},
+  {id:"b5",     e:"🩺", t:"Feeling Unwell",      d:"Conclua o Bloco 5",           ok:()=>BLOCK5.phases.every(p=>done(p.id))},
+  {id:"b6",     e:"💼", t:"At Work",             d:"Conclua o Bloco 6",           ok:()=>BLOCK6.phases.every(p=>done(p.id))},
+  {id:"b7",     e:"🗣️", t:"Real Opinions",       d:"Conclua o Bloco 7",           ok:()=>BLOCK7.phases.every(p=>done(p.id))},
   {id:"de1",    e:"🇩🇪", t:"Erste Gespräche",     d:"Conclua o Bloco 1 de alemão", ok:()=>DE_BLOCK1.phases.every(p=>done(p.id))},
   {id:"poly",   e:"🌍", t:"Poliglota",           d:"Conclua fases em 2 idiomas",  ok:()=>Object.values(COURSES).filter(co=>co.blocks.some(b=>b.phases.some(p=>done(p.id)))).length>=2},
   {id:"gift",   e:"🎁", t:"Presente aberto",     d:"Vença um desafio surpresa",   ok:()=>Object.values(S.challenges).some(x=>x && x.won)},
+  {id:"games",  e:"🎮", t:"Hora do jogo",        d:"Vença um minijogo",           ok:()=>Object.values(S.games).some(g=>Object.values(g).some(n=>n>0))},
+  {id:"gamepro",e:"💎", t:"Mestre dos jogos",    d:"Abra o Difícil em todos os minijogos", ok:()=>Object.keys(GAMES).every(g=>levelOpen(g,2))},
   {id:"master", e:"🎓", t:"Domínio",             d:"Passe em um teste de domínio", ok:()=>masteredCount()>=1},
   {id:"ten",    e:"✍️", t:"10 exercícios",       d:"Responda 10 exercícios",       ok:()=>S.stats.answered>=10},
   {id:"st3",    e:"🔥", t:"3 dias seguidos",     d:"Estude 3 dias em sequência",   ok:()=>(S.best||0)>=3},
@@ -664,14 +726,14 @@ function appbar(){
 }
 function nav(){
   const b=(id,i,l)=>`<button class="${tab===id?"on":""}" data-tab="${id}">${i}${l}</button>`;
-  return `<div class="nav">${b("map",'<span class="i">🗺️</span>',"Aprender")}${b("prog",'<span class="i">📈</span>',"Progresso")}${b("ach",'<span class="i">🏆</span>',"Conquistas")}${b("me",`<span class="mi">${mascotSVG(M(),"idle",{accessories:S.profile.accessories})}</span>`,"Perfil")}</div>`;
+  return `<div class="nav">${b("map",'<span class="i">🗺️</span>',"Aprender")}${b("games",'<span class="i">🎮</span>',"Jogos")}${b("prog",'<span class="i">📈</span>',"Progresso")}${b("ach",'<span class="i">🏆</span>',"Conquistas")}${b("me",`<span class="mi">${mascotSVG(M(),"idle",{accessories:S.profile.accessories})}</span>`,"Perfil")}</div>`;
 }
 function bindNav(){ app.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{ tab=x.dataset.tab; sfx.tap(); render(); window.scrollTo(0,0); });
   const lb=document.getElementById("lang"); if(lb) lb.onclick=()=>{ sfx.tap(); langScreen("change"); }; }
 function render(){
   if (!M()) return pickScreen("first");
   applyTheme(M());
-  ({map:mapScreen, prog:progScreen, ach:achScreen, me:meScreen})[tab]();
+  ({map:mapScreen, games:gamesScreen, prog:progScreen, ach:achScreen, me:meScreen})[tab]();
 }
 
 function mapScreen(){
@@ -685,6 +747,8 @@ function mapScreen(){
     next = `<button class="next" id="next"><span class="ic">🔁</span><span><small>Próxima atividade</small><b>Revisão</b><span class="g">Reforce ${myReview().length} item(ns) que você errou</span></span></button>`;
   } else if (nx.type==="mastery"){
     next = `<button class="next" id="next"><span class="ic">🎓</span><span><small>Próxima atividade · ${esc(nx.b.title)}</small><b>Teste de domínio</b><span class="g">Mostre que você domina o bloco e suba para o nível ${level()+1}</span></span></button>`;
+  } else if (nx.type==="wait" && releaseWait(nx.b)){
+    next = `<button class="next wait" type="button" aria-disabled="true"><span class="ic">🔒</span><span><small>Bloco novo chegando</small><b>${esc(nx.b.title)} libera ${releaseTxt(nx.b)}</b><span class="g">Você está em dia! Ele chega ${releaseTxt(nx.b)} com fases e desafios novos.</span></span></button>`;
   } else if (nx.type==="wait"){
     next = `<button class="next wait" type="button" aria-disabled="true"><span class="ic">🌙</span><span><small>Volte amanhã</small><b>${esc(nx.b.title)} abre amanhã</b><span class="g">Você mandou bem hoje! Um bloco por dia fixa melhor o que aprendeu. Abre em ${timeToMidnight()}.</span></span></button>`;
   } else if (nx.type==="challenge"){
@@ -694,7 +758,7 @@ function mapScreen(){
   const blocks = MAIN.map((b,bi)=>{
     const n=b.phases.filter(p=>done(p.id)).length, offs=[0,56,76,36,-30];
     return `<div class="block"><div class="bhead"><span class="lvl">Bloco ${bi+1} · ${b.level}</span><h2>${b.emoji} ${esc(b.title)}</h2><p>${esc(b.goal)}</p>
-        <div class="pbar"><i style="width:${n/b.phases.length*100}%"></i></div><div class="pcount">${waitingDay(b)?"🌙 Abre amanhã":`${n} de ${b.phases.length} fases${n===b.phases.length?" · bloco completo 🎉":""}`}</div></div>
+        <div class="pbar"><i style="width:${n/b.phases.length*100}%"></i></div><div class="pcount">${releaseWait(b)?`🔒 Novo bloco · libera ${releaseTxt(b)}`:waitingDay(b)?"🌙 Abre amanhã":`${n} de ${b.phases.length} fases${n===b.phases.length?" · bloco completo 🎉":""}`}</div></div>
       <div class="path">${b.phases.map((p,i)=>{ const ul=unlocked(p.id), d=done(p.id), cur=nx.type==="phase"&&nx.p.id===p.id, off=offs[i%offs.length];
         /* desafio que vem depois da fase anterior fica ao lado desta fase, do lado livre do caminho */
         const side=off>0?"l":"r", last=i===b.phases.length-1;
@@ -718,7 +782,7 @@ function mapScreen(){
     h.innerHTML=`${mbox("happy",M(),'id="mtap"')}<div class="bubble left">${esc(l[0])}<small>${esc(l[1])}</small></div>`; sfx.ok();
     setTimeout(()=>{ const t=document.getElementById("mtap"); if(t) t.onclick=()=>mapScreen(); },50); };
   app.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{ const id=b.dataset.ph;
-    if(!unlocked(id)){ b.classList.add("shake"); sfx.no(); setTimeout(()=>b.classList.remove("shake"),400); toast(waitingDay(PHASES[id].b)?`Este bloco abre amanhã. Volte amanhã para continuar! 🌙`:"Conclua a fase anterior para desbloquear"); return; }
+    if(!unlocked(id)){ b.classList.add("shake"); sfx.no(); setTimeout(()=>b.classList.remove("shake"),400); toast(releaseWait(PHASES[id].b)?`Bloco novo chegando! Ele libera ${releaseTxt(PHASES[id].b)}. 🔒`:waitingDay(PHASES[id].b)?`Este bloco abre amanhã. Volte amanhã para continuar! 🌙`:"Conclua a fase anterior para desbloquear"); return; }
     sfx.tap(); startPhase(id); });
   app.querySelectorAll("[data-ms]").forEach(x=>x.onclick=()=>{ const b=MAIN.find(y=>y.id===x.dataset.ms);
     if(!blockDone(b)){ x.classList.add("shake"); sfx.no(); setTimeout(()=>x.classList.remove("shake"),400); toast("Conclua todas as fases do bloco para fazer o teste"); return; }
@@ -813,7 +877,7 @@ function meScreen(){
     <div class="card" style="text-align:center;padding:18px">
       <div style="width:150px;height:150px;margin:0 auto">${mascotSVG(M(),"welcome",{accessories:S.profile.accessories})}</div>
       <div class="disp" style="font-size:30px;font-weight:800;line-height:1">${m.name}</div>
-      <div style="color:var(--muted);font-weight:800">${m.speciesPt} · ${S.profile.accessories.includes("golden")?"Dourado ✨":m.colorPt}</div>
+      <div style="color:var(--muted);font-weight:800">${m.speciesPt} · ${S.profile.accessories.includes("golden")?"Dourado ✨":S.profile.accessories.includes("silver")?"Prateado 🪩":m.colorPt}</div>
       <p style="margin:8px 0 12px">${esc(m.personality)}</p>
       <div class="bubble" style="display:inline-block">“${esc(line[0])}”<small>${esc(line[1])}</small></div>
       <button class="btn" id="chg" style="margin-top:16px">Trocar mascote</button>
@@ -1100,7 +1164,7 @@ function finishPhase(){
         <div class="n">${nd===b.phases.length?esc(b.doneMsg||"Bloco completo!"):`Falta${b.phases.length-nd>1?"m":""} ${b.phases.length-nd} fase${b.phases.length-nd>1?"s":""} para completar o bloco.`}</div></div>
       ${first && CHAL.some(c=>c.after===p.id && !chalWon(c)) ? `<div class="newach"><b>🎁 Um desafio surpresa apareceu no mapa!</b>Vença e ganhe um item para o seu mascote.</div>`:""}
       ${blockNow && !mastered(b) ? `<div class="newach"><b>🎓 Teste de domínio liberado!</b>Mostre que você domina o bloco e suba para o nível ${level()+1}.</div>`:""}
-      ${blockNow && MAIN.indexOf(b)<MAIN.length-1 ? `<div class="newach"><b>🌙 O próximo bloco abre amanhã</b>Volte amanhã para continuar e manter sua sequência de dias. 🔥</div>`:""}
+      ${blockNow && MAIN.indexOf(b)<MAIN.length-1 ? (releaseWait(MAIN[MAIN.indexOf(b)+1]) && releaseTxt(MAIN[MAIN.indexOf(b)+1])!=="amanhã" ? `<div class="newach"><b>🔒 O próximo bloco libera ${releaseTxt(MAIN[MAIN.indexOf(b)+1])}</b>É um bloco novo, ainda chegando. Até lá, mantenha sua sequência com a revisão e os desafios. 🔥</div>` : `<div class="newach"><b>🌙 O próximo bloco abre amanhã</b>Volte amanhã para continuar e manter sua sequência de dias. 🔥</div>`):""}
       ${news.map(a=>`<div class="newach"><b>${a.e} Conquista: ${esc(a.t)}</b>${esc(a.d)}</div>`).join("")}
       ${L.mistakes?`<p class="empty" style="margin-top:12px">O que você errou foi para a <b>Revisão</b>.${stars<3?" Refaça a fase sem erros para ganhar 3 estrelas.":""}</p>`:""}
     </div><div class="foot">
@@ -1187,6 +1251,15 @@ function finishReview(){
     </div><div class="foot"><button class="btn" id="map">Voltar ao mapa</button></div></div>`;
   sfx.win(); confetti(); document.getElementById("map").onclick=quit;
 }
+
+/*WORDS_EN*/
+
+/*TRAIN_EN*/
+/*MINIGAMES*/
+
+/*SUDOKU_CORE*/
+
+/*SUDOKU*/
 
 render();
 </script>
