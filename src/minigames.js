@@ -12,7 +12,7 @@ const GAME_XP = {easy:15, medium:25, hard:40};
 const GAMES = {
   grid: {e:"🔤", t:"Letter Grid", pt:"Grade de letras", d:"Use as letras em qualquer ordem e forme palavras em inglês. Se travar, o mascote te ajuda."},
   sentence: {e:"🗨️", t:"Treino com o mascote", pt:"Monte a frase", d:"Seu mascote fala uma palavra e você monta uma frase de verdade com ela."},
-  sudoku: {e:"🧩", t:"English Sudoku", pt:"Sudoku de letras", d:"Sudoku 9×9 com letras no lugar dos números. A linha ⭐ esconde uma palavra em inglês."}
+  sudoku: {e:"🧩", t:"English Sudoku", pt:"Sudoku de letras", d:"Sudoku 9×9 com letras no lugar dos números. Cada quadro 3×3 esconde palavras de 3 letras em inglês."}
 };
 const GAME_START = id => ({grid:startGrid, sentence:startSentence, sudoku:startSudoku})[id];
 /* Letter Grid: tamanho da grade, palavras para vencer, tamanho mínimo e letras escondidas (cada palavra certa revela uma) */
@@ -48,11 +48,12 @@ function quitGame(){ if(G) clearTimeout(G.idle); G=null; tab="games"; render(); 
 function sayEn(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=.9; speechSynthesis.speak(u); }catch(e){} }
 
 /* fim de partida (os dois jogos): XP, vitórias, sequência e desbloqueio */
-function gameEnd(win, title, statsHTML, extraHTML){
+function gameEnd(win, title, statsHTML, extraHTML, bonus){
   const g=G.game, lv=G.lv, i=GAME_LEVELS.findIndex(x=>x.id===lv), before=gWins(g,lv);
   const lines=[];
   if (win){ S.games[g]=S.games[g]||{}; S.games[g][lv]=before+1; lines.push([`Vitória no ${GAME_LEVELS[i].name}`, GAME_XP[lv]]); }
   else lines.push(["Partida jogada", TRY_BONUS]);
+  (bonus||[]).forEach(x=>lines.push(x));
   if (touchDay()) lines.push([`Sequência de ${S.streak} dia${S.streak>1?"s":""}`, 5*Math.min(S.streak,7)]);
   const total=lines.reduce((s,x)=>s+x[1],0); addXP(total);
   S.history.push({d:dayStr(), t:`${GAMES[g].t} · ${GAME_LEVELS[i].name}`, c:G.ok||0, n:G.n||0, xp:total, lang:CUR.id}); S.history=S.history.slice(-40);

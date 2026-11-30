@@ -255,27 +255,20 @@
   .gl.hid{background:var(--tint);color:var(--muted);border-style:dashed}
   .gl.reveal{animation:pop .5s ease}
   /* English Sudoku */
-  .sdk-wrap{display:flex;gap:4px;justify-content:center;margin:4px auto 12px}
-  .sdk-stars{display:grid;grid-template-rows:repeat(9,1fr);font-size:13px;align-items:center;padding:3px 0}
-  .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,396px);aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+  .sdk-count{text-align:center;font-weight:800;color:var(--muted);margin:0 0 8px}.sdk-count b{color:var(--ink)}
+  .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,396px);margin:0 auto 12px;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
   .sc{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);font-family:"Baloo 2",sans-serif;font-size:clamp(17px,5vw,23px);font-weight:700;color:var(--accent);padding:0;min-width:0;line-height:1}
   .sc.br{border-right:2.5px solid var(--ink)}.sc.bb{border-bottom:2.5px solid var(--ink)}
   .sc:nth-child(9n){border-right:none}.sc:nth-child(n+73){border-bottom:none}
   .sc.fx{color:var(--ink);font-weight:800}
-  .sc.star{background:#FFF6DA}
-  .sc.peer{background:var(--soft)}.sc.star.peer{background:#F7EAC0}
+  .sc.peer{background:var(--soft)}
+  .sc.lit{background:#FFF1C7;color:#8A6A12}.sc.lit.fx{color:#5C4708}
   .sc.same{background:#E4ECF5}
   .sc.sel{background:var(--accent);color:#fff}
   .sc.bad{color:var(--no);background:var(--no-l)}.sc.sel.bad{background:var(--no);color:#fff}
   .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:0 auto 12px;max-width:420px}
   .key{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:9px 0;font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:800}
   .key.full{opacity:.35}.key.del{font-size:19px}
-  .wcard{margin-top:14px;background:#FFF6DA;border:2px solid #E9C766;border-radius:16px;padding:12px 14px;text-align:left}
-  .wcard.pop{animation:pop .5s ease}
-  .wcard small{font-weight:900;color:#8A6A12;font-size:12px;letter-spacing:.05em}
-  .wcard .ww{display:flex;align-items:center;gap:8px}.wcard .ww b{font-family:"Baloo 2",sans-serif;font-size:28px;letter-spacing:.08em}
-  .wcard .wpt{font-weight:800}.wcard .wpt span{color:var(--muted);font-weight:700}
-  .wcard .wex{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.wcard .wex .en{display:block;font-weight:800}.wcard .wex .pt{display:block;color:var(--muted);font-size:14px}
   .nav button.on{color:var(--accent);background:var(--soft)}
   .nav button.on .i{filter:none;opacity:1}
 

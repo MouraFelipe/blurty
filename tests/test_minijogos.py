@@ -90,26 +90,29 @@ try:
     print("médio: peças", p.eval_on_selector_all(".bank .w", "es=>es.length"), "para", p.evaluate("G.cur.words.length"), "palavras · palavra:", p.evaluate("G.cur.key"))
     p.screenshot(path="/tmp/mj_frase.png", full_page=True); p.click("#quit")
     p.evaluate("S.games.sentence.medium=3; persist()"); play_sentence(p, 2); print("treino difícil (sem tradução antes):", p.inner_text(".end h2"))
-    # English Sudoku
+    # English Sudoku: palavras de 3 letras em cada quadro 3x3
     def play_sudoku(lv, check_word=False):
         open_level(p, "sudoku", lv); p.wait_for_selector(".sdk")
-        sol = p.evaluate("G.P.sol"); puz = p.evaluate("G.P.puz"); row = p.evaluate("G.P.row")
-        order = [i for i in range(81) if row * 9 <= i < row * 9 + 9] + list(range(81))   # a linha ⭐ primeiro
-        seen = set()
+        sol = p.evaluate("G.P.sol"); puz = p.evaluate("G.P.puz")
+        target = p.evaluate("(()=>{ const k=G.P.words.findIndex((x,k)=>!G.got.has(k)); return k<0?[]:G.P.words[k].cells; })()")
+        order = target + list(range(81)); seen = set()
         for i in order:
             if puz[i] or i in seen: continue
             seen.add(i); p.click(f'[data-c="{i}"]'); p.click(f'[data-k="{sol[i]}"]')
-            if check_word and len(seen) == sum(1 for k in range(row*9, row*9+9) if not puz[k]):
-                p.wait_for_selector(".wcard"); print("palavra completa:", p.inner_text(".wcard").replace("\n", " | ")); p.screenshot(path="/tmp/mj_sudoku.png", full_page=True)
+            if check_word and target and all(puz[k] or k in seen for k in target):
+                check_word = False; p.wait_for_selector(".gfound .wq"); w = p.inner_text(".gfound .wq .w").replace("🔊", "").strip()
+                print("palavra formada:", w, "|", p.inner_text(".gsay .bubble").split("\n")[0], "|", p.inner_text(".sdk-count"))
+                p.click(f'.gfound [data-mean="{w}"]'); p.wait_for_selector(".mcloud"); print("significado:", p.inner_text(".mcloud").replace("\n", " | "))
+                p.screenshot(path="/tmp/mj_sudoku.png", full_page=True)
         p.wait_for_selector("#again")
     open_level(p, "sudoku", 0); p.wait_for_selector(".sdk")
-    print("sudoku fácil:", p.evaluate("G.P.clues"), "letras dadas · palavra", p.evaluate("G.P.word.w"), "na linha", p.evaluate("G.P.row+1"),
+    print("sudoku fácil:", p.evaluate("G.P.clues"), "letras dadas · letras", p.evaluate("G.P.letters.join('')"), "· palavras escondidas:", p.evaluate("G.P.words.map(x=>x.w).join(', ')"),
           "· solução única:", p.evaluate("sdkSolve(G.P.puz,2).count===1"))
     i = p.evaluate("G.P.puz.findIndex(v=>!v)"); wrong = p.evaluate(f"[1,2,3,4,5,6,7,8,9].find(v=>SDK_PEERS[{i}].some(q=>G.g[q]===v))")
     p.click(f'[data-c="{i}"]'); p.click(f'[data-k="{wrong}"]'); print("letra repetida:", p.inner_text(".gsay .bubble").split("\n")[1], "| células em vermelho:", p.eval_on_selector_all(".sc.bad", "es=>es.length"))
     p.click("#hint"); print("dica:", p.inner_text(".gsay .bubble").split("\n")[1])
     p.click("#giveup"); p.wait_for_selector("#again")
-    play_sudoku(0, check_word=True)
+    play_sudoku(0, check_word=True); print("fim:", " / ".join(x for x in p.inner_text(".xpl").split("\n") if "palavra" in x))
     for k in range(2): play_sudoku(0)
     assert p.evaluate("levelOpen('sudoku',1)"); print("sudoku médio aberto")
     play_sudoku(1); p.evaluate("S.games.sudoku.medium=3; persist()"); play_sudoku(2); print("sudoku difícil:", p.inner_text(".end h2"))

@@ -255,27 +255,20 @@
   .gl.hid{background:var(--tint);color:var(--muted);border-style:dashed}
   .gl.reveal{animation:pop .5s ease}
   /* English Sudoku */
-  .sdk-wrap{display:flex;gap:4px;justify-content:center;margin:4px auto 12px}
-  .sdk-stars{display:grid;grid-template-rows:repeat(9,1fr);font-size:13px;align-items:center;padding:3px 0}
-  .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,396px);aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+  .sdk-count{text-align:center;font-weight:800;color:var(--muted);margin:0 0 8px}.sdk-count b{color:var(--ink)}
+  .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,396px);margin:0 auto 12px;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
   .sc{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);font-family:"Baloo 2",sans-serif;font-size:clamp(17px,5vw,23px);font-weight:700;color:var(--accent);padding:0;min-width:0;line-height:1}
   .sc.br{border-right:2.5px solid var(--ink)}.sc.bb{border-bottom:2.5px solid var(--ink)}
   .sc:nth-child(9n){border-right:none}.sc:nth-child(n+73){border-bottom:none}
   .sc.fx{color:var(--ink);font-weight:800}
-  .sc.star{background:#FFF6DA}
-  .sc.peer{background:var(--soft)}.sc.star.peer{background:#F7EAC0}
+  .sc.peer{background:var(--soft)}
+  .sc.lit{background:#FFF1C7;color:#8A6A12}.sc.lit.fx{color:#5C4708}
   .sc.same{background:#E4ECF5}
   .sc.sel{background:var(--accent);color:#fff}
   .sc.bad{color:var(--no);background:var(--no-l)}.sc.sel.bad{background:var(--no);color:#fff}
   .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:0 auto 12px;max-width:420px}
   .key{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:9px 0;font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:800}
   .key.full{opacity:.35}.key.del{font-size:19px}
-  .wcard{margin-top:14px;background:#FFF6DA;border:2px solid #E9C766;border-radius:16px;padding:12px 14px;text-align:left}
-  .wcard.pop{animation:pop .5s ease}
-  .wcard small{font-weight:900;color:#8A6A12;font-size:12px;letter-spacing:.05em}
-  .wcard .ww{display:flex;align-items:center;gap:8px}.wcard .ww b{font-family:"Baloo 2",sans-serif;font-size:28px;letter-spacing:.08em}
-  .wcard .wpt{font-weight:800}.wcard .wpt span{color:var(--muted);font-weight:700}
-  .wcard .wex{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.wcard .wex .en{display:block;font-weight:800}.wcard .wex .pt{display:block;color:var(--muted);font-size:14px}
   .nav button.on{color:var(--accent);background:var(--soft)}
   .nav button.on .i{filter:none;opacity:1}
 
@@ -8413,7 +8406,7 @@ const GAME_XP = {easy:15, medium:25, hard:40};
 const GAMES = {
   grid: {e:"🔤", t:"Letter Grid", pt:"Grade de letras", d:"Use as letras em qualquer ordem e forme palavras em inglês. Se travar, o mascote te ajuda."},
   sentence: {e:"🗨️", t:"Treino com o mascote", pt:"Monte a frase", d:"Seu mascote fala uma palavra e você monta uma frase de verdade com ela."},
-  sudoku: {e:"🧩", t:"English Sudoku", pt:"Sudoku de letras", d:"Sudoku 9×9 com letras no lugar dos números. A linha ⭐ esconde uma palavra em inglês."}
+  sudoku: {e:"🧩", t:"English Sudoku", pt:"Sudoku de letras", d:"Sudoku 9×9 com letras no lugar dos números. Cada quadro 3×3 esconde palavras de 3 letras em inglês."}
 };
 const GAME_START = id => ({grid:startGrid, sentence:startSentence, sudoku:startSudoku})[id];
 /* Letter Grid: tamanho da grade, palavras para vencer, tamanho mínimo e letras escondidas (cada palavra certa revela uma) */
@@ -8449,11 +8442,12 @@ function quitGame(){ if(G) clearTimeout(G.idle); G=null; tab="games"; render(); 
 function sayEn(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=.9; speechSynthesis.speak(u); }catch(e){} }
 
 /* fim de partida (os dois jogos): XP, vitórias, sequência e desbloqueio */
-function gameEnd(win, title, statsHTML, extraHTML){
+function gameEnd(win, title, statsHTML, extraHTML, bonus){
   const g=G.game, lv=G.lv, i=GAME_LEVELS.findIndex(x=>x.id===lv), before=gWins(g,lv);
   const lines=[];
   if (win){ S.games[g]=S.games[g]||{}; S.games[g][lv]=before+1; lines.push([`Vitória no ${GAME_LEVELS[i].name}`, GAME_XP[lv]]); }
   else lines.push(["Partida jogada", TRY_BONUS]);
+  (bonus||[]).forEach(x=>lines.push(x));
   if (touchDay()) lines.push([`Sequência de ${S.streak} dia${S.streak>1?"s":""}`, 5*Math.min(S.streak,7)]);
   const total=lines.reduce((s,x)=>s+x[1],0); addXP(total);
   S.history.push({d:dayStr(), t:`${GAMES[g].t} · ${GAME_LEVELS[i].name}`, c:G.ok||0, n:G.n||0, xp:total, lang:CUR.id}); S.history=S.history.slice(-40);
@@ -8661,37 +8655,10 @@ function finishSentence(){
 
 /* =========================================================
    ENGLISH SUDOKU — núcleo (gerador, validação e solução única)
-   Tabuleiro 9×9 com nove quadros 3×3. Os números 1–9 viram as 9 letras de uma
-   palavra em inglês sem letras repetidas; uma linha do tabuleiro (destacada) forma essa palavra.
+   Tabuleiro 9×9 com nove quadros 3×3. Os números 1–9 viram 9 letras diferentes, escolhidas para que
+   cada quadro 3×3 esconda palavras de 3 letras em inglês (na linha →, na coluna ↓ ou na diagonal).
    Células: índice 0–80 (linha*9+coluna). Valor 0 = vazio; 1–9 = posição da letra na palavra.
    ========================================================= */
-const SDK_WORDS = [
-  {w:"BLUEPRINT", pt:"planta / projeto", say:"BLÚ-print", ex:"The architect showed us the blueprint for the new house.", exPt:"O arquiteto mostrou a planta da casa nova."},
-  {w:"WORKPLACE", pt:"local de trabalho", say:"UÂRK-pleis", ex:"Our workplace has a quiet room for calls.", exPt:"Nosso local de trabalho tem uma sala silenciosa para ligações."},
-  {w:"FORMULATE", pt:"formular, elaborar", say:"FÓR-miu-leit", ex:"Take a minute to formulate your answer.", exPt:"Tire um minuto para formular sua resposta."},
-  {w:"NIGHTMARE", pt:"pesadelo", say:"NÁIT-mér", ex:"Traffic in the city was a nightmare today.", exPt:"O trânsito na cidade estava um pesadelo hoje."},
-  {w:"CLIPBOARD", pt:"prancheta / área de transferência", say:"KLÍP-bórd", ex:"Copy the link to your clipboard.", exPt:"Copie o link para a área de transferência."},
-  {w:"AUTHORIZE", pt:"autorizar", say:"Ó-tho-raiz", ex:"Only the manager can authorize this payment.", exPt:"Só o gerente pode autorizar este pagamento."},
-  {w:"DUPLICATE", pt:"duplicar / cópia", say:"DÚ-pli-keit", ex:"Please don't duplicate the file.", exPt:"Por favor, não duplique o arquivo."},
-  {w:"EDUCATION", pt:"educação, ensino", say:"é-dju-KÊI-shan", ex:"Education changes lives.", exPt:"A educação muda vidas."},
-  {w:"DANGEROUS", pt:"perigoso", say:"DÊIN-djê-râs", ex:"It's dangerous to drive in this rain.", exPt:"É perigoso dirigir nesta chuva."},
-  {w:"MOUSTACHE", pt:"bigode", say:"MÂS-tésh", ex:"My grandfather has a big white moustache.", exPt:"Meu avô tem um bigodão branco."},
-  {w:"COUNTRIES", pt:"países", say:"KÂN-triz", ex:"How many countries have you visited?", exPt:"Quantos países você já visitou?"},
-  {w:"COMPUTERS", pt:"computadores", say:"kom-PIÚ-târz", ex:"The computers in the lab are new.", exPt:"Os computadores do laboratório são novos."},
-  {w:"TRIANGLES", pt:"triângulos", say:"TRÁI-én-gâlz", ex:"Cut the sandwich into triangles.", exPt:"Corte o sanduíche em triângulos."},
-  {w:"SOMETHING", pt:"alguma coisa", say:"SÂM-thing", ex:"I need something to drink.", exPt:"Preciso de alguma coisa para beber."},
-  {w:"DOCUMENTS", pt:"documentos", say:"DÓ-kiu-ments", ex:"Bring your documents to the meeting.", exPt:"Traga seus documentos para a reunião."},
-  {w:"BIRTHDAYS", pt:"aniversários", say:"BÂRTH-deiz", ex:"I never forget my friends' birthdays.", exPt:"Eu nunca esqueço os aniversários dos meus amigos."},
-  {w:"SUBMARINE", pt:"submarino", say:"SÂB-ma-rin", ex:"The submarine went deep into the ocean.", exPt:"O submarino desceu fundo no oceano."},
-  {w:"KEYBOARDS", pt:"teclados", say:"KÍ-bórdz", ex:"These keyboards are very quiet.", exPt:"Estes teclados são bem silenciosos."},
-  {w:"TRAVELING", pt:"viajando / viagem", say:"TRÉ-vâ-ling", ex:"We're traveling to Chile next month.", exPt:"Vamos viajar para o Chile no mês que vem."},
-  {w:"COPYRIGHT", pt:"direitos autorais", say:"KÓ-pi-rait", ex:"The photo is protected by copyright.", exPt:"A foto é protegida por direitos autorais."},
-  {w:"COMPANIES", pt:"empresas", say:"KÂM-pâ-niz", ex:"Many companies let people work from home.", exPt:"Muitas empresas deixam as pessoas trabalharem de casa."},
-  {w:"BACKFIRED", pt:"saiu pela culatra", say:"BÉK-fai-ârd", ex:"His plan backfired.", exPt:"O plano dele saiu pela culatra."},
-  {w:"CUPBOARDS", pt:"armários", say:"KÂ-bârdz", ex:"The plates are in the kitchen cupboards.", exPt:"Os pratos estão nos armários da cozinha."},
-  {w:"WRISTBAND", pt:"pulseira", say:"RÍST-bénd", ex:"Show your wristband at the entrance.", exPt:"Mostre sua pulseira na entrada."},
-].filter(x=>x.w.length===9 && new Set(x.w).size===9);
-
 const SDK_PEERS = (()=>{ const P=[]; for(let i=0;i<81;i++){ const r=i/9|0, c=i%9, br=r-r%3, bc=c-c%3, s=new Set();
   for(let k=0;k<9;k++){ s.add(r*9+k); s.add(k*9+c); } for(let a=0;a<3;a++) for(let b=0;b<3;b++) s.add((br+a)*9+bc+b);
   s.delete(i); P.push([...s]); } return P; })();
@@ -8730,10 +8697,24 @@ function sdkMake(lv, rand=Math.random){
   for(const i of order){ if(clues<=target) break;
     const v=puz[i]; puz[i]=0;
     if(sdkSolve(puz,2).count!==1) puz[i]=v; else clues--; }
-  /* palavra e linha que forma a palavra: a letra na coluna c da linha escolhida vira word[c] */
-  const W=SDK_WORDS[rand()*SDK_WORDS.length|0], row=rand()*9|0, map={};
-  for(let c=0;c<9;c++) map[sol[row*9+c]]=W.w[c];
-  return {sol, puz, row, word:W, letters:[1,2,3,4,5,6,7,8,9].map(v=>map[v]), clues};
+  /* letras: escolhe as 9 que formam mais palavras de 3 letras nos quadros */
+  const L=sdkLetters(sol, rand), words=[];
+  SDK_BOXL.forEach(cells=>{ const w=cells.map(i=>L[sol[i]-1]).join(""); if(SDK_W3.has(w)) words.push({w, cells}); });
+  return {sol, puz, letters:L.map(x=>x.toUpperCase()), words, clues};
+}
+/* 8 leituras por quadro 3×3, sempre no sentido normal: 3 linhas (→), 3 colunas (↓) e 2 diagonais (↘ e ↙, de cima para baixo) */
+const SDK_BOXL = (()=>{ const out=[]; for(let b=0;b<9;b++){ const r0=(b/3|0)*3, c0=(b%3)*3, cell=(r,c)=>(r0+r)*9+c0+c;
+  for(let k=0;k<3;k++){ out.push([cell(k,0),cell(k,1),cell(k,2)]); out.push([cell(0,k),cell(1,k),cell(2,k)]); }
+  out.push([cell(0,0),cell(1,1),cell(2,2)]); out.push([cell(0,2),cell(1,1),cell(2,0)]); } return out; })();
+const SDK_W3 = new Set(WORDS_EN.filter(w=>w.length===3));
+function sdkLetters(sol, rand=Math.random){
+  const score=L=>{ let n=0; for(const t of SDK_BOXL) if(SDK_W3.has(L[sol[t[0]]-1]+L[sol[t[1]]-1]+L[sol[t[2]]-1])) n++; return n; };
+  const pick=()=>{ const v=[..."aeiou"].sort(()=>rand()-.5).slice(0, rand()<.5?3:4), c=[..."tnsrhldcmpgbwyfk"].sort(()=>rand()-.5).slice(0,9-v.length); return v.concat(c).sort(()=>rand()-.5); };
+  let best=null, bs=-1;
+  for(let t=0;t<30;t++){ const L=pick(); let s=score(L);
+    for(let it=0;it<300;it++){ const a=rand()*9|0, b=rand()*9|0; [L[a],L[b]]=[L[b],L[a]]; const s2=score(L); if(s2>=s) s=s2; else [L[a],L[b]]=[L[b],L[a]]; }
+    if(s>bs){ bs=s; best=L.slice(); } }
+  return best;
 }
 /* células que quebram a regra (mesma letra na linha, coluna ou quadro) */
 function sdkConflicts(g){ const bad=new Set(); for(let i=0;i<81;i++) if(g[i]) for(const p of SDK_PEERS[i]) if(g[p]===g[i]){ bad.add(i); bad.add(p); } return bad; }
@@ -8741,30 +8722,37 @@ function sdkConflicts(g){ const bad=new Set(); for(let i=0;i<81;i++) if(g[i]) fo
 
 /* =========================================================
    ENGLISH SUDOKU — tela (usa src/sudoku-core.js)
-   Toque numa célula vazia e depois numa letra. A linha com ⭐ forma uma palavra em inglês:
-   ao completá-la, aparece a tradução, a pronúncia e um exemplo.
+   Toque numa célula vazia e depois numa letra. Regras do sudoku: sem letra repetida na linha,
+   na coluna ou no quadro 3×3. Cada quadro esconde palavras de 3 letras (→, ↓ ou diagonal):
+   quando você completa uma, ela acende, entra na lista e ganha o botão ? com o significado.
+   Vence quem completa o sudoku; cada palavra achada dá XP extra.
    ========================================================= */
-const SDK_HINTS = 3;
+const SDK_HINTS = 3, SDK_WORD_XP = 3;
 function startSudoku(lv){
   const P=sdkMake(lv);
-  G={game:"sudoku", lv, P, g:P.puz.slice(), sel:P.puz.findIndex(v=>!v), hints:0, ok:0, n:0, learned:false, msg:null};
+  G={game:"sudoku", lv, P, g:P.puz.slice(), sel:P.puz.findIndex(v=>!v), hints:0, ok:0, n:0, msg:null, got:new Set(), meanW:null};
+  sdkFindWords(true);
   sudokuScreen();
 }
 const sdkLetter = v => v ? G.P.letters[v-1] : "";
-function wordCard(W, open){
-  return `<div class="wcard ${open?"pop":""}"><small>⭐ Palavra completa!</small>
-    <div class="ww"><b>${esc(W.w)}</b><button class="spk" data-say-en="${esc(W.w.toLowerCase())}" aria-label="Ouvir">🔊</button></div>
-    <div class="wpt">${esc(W.pt)} · <span>pronúncia: ${esc(W.say)}</span></div>
-    <div class="wex"><button class="spk" data-say-en="${esc(W.ex)}" aria-label="Ouvir">🔊</button><div><span class="en">${esc(W.ex)}</span><span class="pt">${esc(W.exPt)}</span></div></div></div>`;
+/* palavras completas (as que já vieram prontas no tabuleiro contam desde o início) */
+function sdkFindWords(silent){
+  const fresh=[];
+  G.P.words.forEach((x,k)=>{ if(!G.got.has(k) && x.cells.every(i=>G.g[i]===G.P.sol[i])){ G.got.add(k); fresh.push(x.w); } });
+  if(fresh.length && !silent){ const w=fresh[0]; sfx.ok(); sayEn(w); G.mood="excited";
+    G.msg=[`${w.toUpperCase()}! You found a word!`, `Você formou “${w}”! Toque no ? para ver o significado.`]; }
+  return fresh;
 }
 function sudokuScreen(){
   const {P, g, sel}=G, bad=sdkConflicts(g), sv=g[sel]||0;
   const sr=sel>=0?sel/9|0:-1, sc=sel>=0?sel%9:-1, sb=sel>=0?(sr-sr%3)*9+(sc-sc%3):-1;
   const filled=g.filter(Boolean).length, given=P.clues;
-  const msg=G.msg || ["The ⭐ row hides an English word. Can you find it?", "A linha ⭐ esconde uma palavra em inglês. Consegue descobrir?"];
+  const lit=new Set(); [...G.got].forEach(k=>P.words[k].cells.forEach(i=>lit.add(i)));
+  const total=P.words.length, gotW=[...new Set([...G.got].map(k=>P.words[k].w))];
+  const msg=G.msg || [`Each 3×3 box hides English words (→ ↓ ↘ ↙). Can you find them?`, `Cada quadro 3×3 esconde palavras de 3 letras em inglês. Complete o sudoku e descubra!`];
   const cells=g.map((v,i)=>{ const r=i/9|0, c=i%9, fixed=!!P.puz[i], b=(r-r%3)*9+(c-c%3);
     const peer=sel>=0 && i!==sel && (r===sr || c===sc || b===sb), same=sv && v===sv && i!==sel;
-    const cls=["sc", fixed?"fx":"", i===sel?"sel":"", peer?"peer":"", same?"same":"", bad.has(i)?"bad":"", r===P.row?"star":"",
+    const cls=["sc", fixed?"fx":"", i===sel?"sel":"", peer?"peer":"", same?"same":"", bad.has(i)?"bad":"", lit.has(i)?"lit":"",
       c%3===2&&c<8?"br":"", r%3===2&&r<8?"bb":""].filter(Boolean).join(" ");
     return `<button class="${cls}" data-c="${i}" aria-label="Linha ${r+1}, coluna ${c+1}${v?`: ${sdkLetter(v)}`:""}">${sdkLetter(v)}</button>`; }).join("");
   const keys=P.letters.map((L,k)=>({L,v:k+1})).sort((a,b)=>a.L.localeCompare(b.L));
@@ -8772,18 +8760,19 @@ function sudokuScreen(){
   app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${(filled-given)/(81-given)*100}%"></i></div><div class="qcount">${filled-given}/${81-given}</div></div>
     <div class="gplay">
       <div class="gsay">${mbox(G.mood||"thinking")}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
-      <div class="sdk-wrap"><div class="sdk-stars">${[...Array(9)].map((_,r)=>`<span>${r===P.row?"⭐":""}</span>`).join("")}</div><div class="sdk">${cells}</div></div>
+      <div class="sdk-count">🔤 Palavras: <b>${G.got.size} de ${total}</b></div>
+      <div class="sdk">${cells}</div>
       <div class="keys">${keys.map(k=>`<button class="key ${used(k.v)>=9?"full":""}" data-k="${k.v}">${k.L}</button>`).join("")}<button class="key del" data-k="0" aria-label="Apagar">⌫</button></div>
+      <div class="gfound">${gotW.length?gotW.map(wordChip).join(""):`<span class="empty">As palavras que você formar aparecem aqui.</span>`}</div>
+      <div id="mean">${G.meanW?meanHTML(G.meanW):""}</div>
       <div class="grow-row small"><button class="btn ghost" id="hint">💡 Dica (${SDK_HINTS-G.hints})</button><button class="btn ghost" id="giveup">Terminar</button></div>
-      ${G.learned?wordCard(P.word, G.learned==="new"):""}
     </div></div>`;
-  if (G.learned==="new") G.learned=true;
   document.getElementById("quit").onclick=quitGame;
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ G.sel=+b.dataset.c; sfx.tap(); sudokuScreen(); });
   app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>sudokuPut(+b.dataset.k));
-  app.querySelectorAll("[data-say-en]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); sayEn(b.dataset.sayEn); });
   document.getElementById("hint").onclick=sudokuHint;
   document.getElementById("giveup").onclick=()=>finishSudoku(false);
+  bindMeans(sudokuScreen);
 }
 function sudokuPut(v){
   const i=G.sel; if(i<0) return;
@@ -8803,20 +8792,20 @@ function sudokuHint(){
   sudokuCheck();
 }
 function sudokuCheck(){
-  const {P, g}=G, row=[...Array(9)].map((_,c)=>P.row*9+c);
-  if(!G.learned && row.every(i=>g[i]===P.sol[i])){ G.learned="new"; G.ok++; sfx.win(); sayEn(P.word.w.toLowerCase()); G.mood="excited";
-    G.msg=[`You found the word: ${P.word.w}!`, `Você achou a palavra: ${P.word.w}!`]; }
-  if(g.every((v,i)=>v===P.sol[i])) return finishSudoku(true);
-  /* próxima célula vazia na mesma linha, para agilizar */
-  if(g[G.sel]){ const nx=[...Array(81).keys()].map(k=>(G.sel+1+k)%81).find(k=>!g[k]); if(nx!==undefined) G.sel=nx; }
+  sdkFindWords(false);
+  if(G.g.every((v,i)=>v===G.P.sol[i])) return finishSudoku(true);
+  if(G.g[G.sel]){ const nx=[...Array(81).keys()].map(k=>(G.sel+1+k)%81).find(k=>!G.g[k]); if(nx!==undefined) G.sel=nx; }
   sudokuScreen();
 }
 function finishSudoku(win){
   const {P}=G, given=P.clues, mine=G.g.filter((v,i)=>v && !P.puz[i] && v===P.sol[i]).length;
   G.ok=mine; G.n=81-given;
-  const stats=`<div class="cards3" style="margin-top:14px"><div class="card"><b>🔤 ${mine}</b><span>Letras certas</span></div><div class="card"><b>🧩 ${81-given}</b><span>Para preencher</span></div><div class="card"><b>💡 ${G.hints}</b><span>Dicas</span></div></div>`;
-  gameEnd(win, win?"Sudoku resolvido!":"Partida encerrada", stats, `<div style="margin-top:14px">${wordCard(P.word, false)}</div>`);
-  app.querySelectorAll("[data-say-en]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); sayEn(b.dataset.sayEn); });
+  const gotW=[...new Set([...G.got].map(k=>P.words[k].w))], all=[...new Set(P.words.map(x=>x.w))], miss=all.filter(w=>!gotW.includes(w));
+  const stats=`<div class="cards3" style="margin-top:14px"><div class="card"><b>🔤 ${G.got.size}/${P.words.length}</b><span>Palavras</span></div><div class="card"><b>🧩 ${mine}</b><span>Letras certas</span></div><div class="card"><b>💡 ${G.hints}</b><span>Dicas</span></div></div>`;
+  const extra=`${gotW.length?`<div class="gfound end-list"><small>Palavras que você formou (toque no ? para ver o significado):</small>${gotW.map(wordChip).join("")}</div>`:""}
+    ${miss.length?`<div class="gfound end-list"><small>Palavras que faltaram:</small>${miss.map(wordChip).join("")}</div>`:""}<div id="mean"></div>`;
+  gameEnd(win, win?"Sudoku resolvido!":"Partida encerrada", stats, extra, G.got.size?[[`${G.got.size} palavra${G.got.size>1?"s":""} formada${G.got.size>1?"s":""}`, G.got.size*SDK_WORD_XP]]:[]);
+  bindMeans(null);
 }
 
 
