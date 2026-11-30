@@ -2023,8 +2023,10 @@ function achScreen(){
 
 /* app no celular (site): instalar na tela inicial */
 const SITE_URL = "https://mourafelipe.github.io/blurty/";
-const ON_SITE = /(^|\.)github\.io$/i.test(location.hostname) || location.hostname==="localhost";
-const IS_APP = (()=>{ try{ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }catch(e){ return false; } })();
+/* app Android (Capacitor): roda dentro do app, então não usa service worker nem mostra o passo a passo de instalar */
+const IS_NATIVE = (()=>{ try{ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }catch(e){ return false; } })();
+const ON_SITE = !IS_NATIVE && (/(^|\.)github\.io$/i.test(location.hostname) || location.hostname==="localhost");
+const IS_APP = IS_NATIVE || (()=>{ try{ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }catch(e){ return false; } })();
 const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt=e; const b=document.getElementById("appbox"); if(b){ b.innerHTML=appBox(); bindApp(); } });

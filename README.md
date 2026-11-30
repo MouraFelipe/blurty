@@ -11,6 +11,9 @@
 ## App no celular
 No site, o Blurty pode ser instalado na tela inicial e abre como app, até sem internet (`manifest.webmanifest`, `sw.js` e ícones `icon-*.png`). No Perfil, o card "Blurty no celular" mostra o botão ou o passo a passo para instalar.
 
+## App Android (Capacitor)
+O projeto também está preparado para virar app Android com Capacitor (`com.blurty.app`). O passo a passo para rodar e gerar o APK está em [docs/ANDROID.md](docs/ANDROID.md). Resumo: `npm install`, `npm run cap:sync` e `npm run cap:open`.
+
 ## Mascotes
 <img src="docs/mascotes.png" alt="Os 6 mascotes do Blurty e suas expressões">
 
