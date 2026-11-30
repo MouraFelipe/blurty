@@ -271,6 +271,37 @@ const MascotArt = (()=>{
       <path d="M${x-8} ${y-18} L${x-8} ${y-2} M${x} ${y-20} L${x} ${y-2} M${x+8} ${y-18} L${x+8} ${y-2}" stroke="${K(accent,.25)}" stroke-width="1.6" stroke-linecap="round"/>
       <rect x="${x-21}" y="${y-2}" width="42" height="9" rx="4.5" fill="${W(accent,.35)}" stroke="${INK}" stroke-width="2"/>
       <circle cx="${x}" cy="${y-23}" r="6.5" fill="#F4F1E6" stroke="${INK}" stroke-width="2"/></g>`; },
+    /* prêmios dos Blocos 4 a 7 */
+    pilotCap: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})">
+      <path d="M${x-17} ${y+3} Q${x-19} ${y-9} ${x-8} ${y-13} L${x+8} ${y-13} Q${x+19} ${y-9} ${x+17} ${y+3} Z" fill="#FFFFFF" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="${x-17}" y="${y}" width="34" height="7" rx="2" fill="#2E3F63" stroke="${INK}" stroke-width="2"/>
+      <path d="M${x-15} ${y+7} Q${x} ${y+15} ${x+15} ${y+7} Z" fill="#1F2A44" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M${x-6} ${y-6} L${x} ${y-3} L${x+6} ${y-6}" stroke="#E9B744" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y-4}" r="2.6" fill="#E9B744" stroke="${INK}" stroke-width="1.3"/></g>`; },
+    aviators: (ch,c,accent)=>{ const [[x1,y1],[x2,y2]]=ch.eyes, e=ch.er, y=(y1+y2)/2, w=e*1.45;
+      const lens=(cx)=>`<path d="M${cx-w} ${y-e*.75} Q${cx} ${y-e*1.05} ${cx+w} ${y-e*.75} Q${cx+w*1.05} ${y+e*.5} ${cx} ${y+e*1.2} Q${cx-w*1.05} ${y+e*.5} ${cx-w} ${y-e*.75} Z" fill="#6B4A2B" fill-opacity=".78" stroke="#C9922A" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M${cx-w*.55} ${y-e*.35} L${cx-w*.1} ${y-e*.45}" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>`;
+      return `<g class="acc">${lens(x1)}${lens(x2)}<path d="M${x1+w} ${y-e*.8} L${x2-w} ${y-e*.8}" stroke="#C9922A" stroke-width="2.2"/>
+        <path d="M${x1-w} ${y-e*.7} L${x1-w-e*.7} ${y-e*.85} M${x2+w} ${y-e*.7} L${x2+w+e*.7} ${y-e*.85}" stroke="#C9922A" stroke-width="2.2" stroke-linecap="round"/></g>`; },
+    headband: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})">
+      <path d="M${x-21} ${y+4} Q${x} ${y-4} ${x+21} ${y+4} L${x+21} ${y+12} Q${x} ${y+4} ${x-21} ${y+12} Z" fill="#E25C4B" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M${x-20} ${y+8} Q${x} ${y} ${x+20} ${y+8}" stroke="#FFFFFF" stroke-width="2.2" fill="none"/>
+      <path d="M${x+20} ${y+8} L${x+28} ${y+16} L${x+24} ${y+18} Z M${x+20} ${y+8} L${x+30} ${y+9} L${x+29} ${y+13} Z" fill="#E25C4B" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></g>`; },
+    starClip: (ch,c,accent)=>{ const [hx,hy]=ch.hat, x=hx+15, y=hy+4, R=9, rr=4;
+      const pts=[...Array(10)].map((_,i)=>{ const a=-Math.PI/2+i*Math.PI/5, d=i%2?rr:R; return `${(x+Math.cos(a)*d).toFixed(1)},${(y+Math.sin(a)*d).toFixed(1)}`; }).join(" ");
+      return `<g class="acc"><polygon points="${pts}" fill="#F2C14E" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${x-2.5}" cy="${y-2}" r="1.6" fill="#fff" opacity=".8"/></g>`; },
+    headphones: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})">
+      <path d="M${x-24} ${y+16} Q${x-26} ${y-12} ${x} ${y-12} Q${x+26} ${y-12} ${x+24} ${y+16}" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M${x-24} ${y+16} Q${x-26} ${y-12} ${x} ${y-12} Q${x+26} ${y-12} ${x+24} ${y+16}" stroke="#3B3F4A" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="${x-31}" y="${y+10}" width="12" height="17" rx="5" fill="${accent}" stroke="${INK}" stroke-width="2"/>
+      <rect x="${x+19}" y="${y+10}" width="12" height="17" rx="5" fill="${accent}" stroke="${INK}" stroke-width="2"/></g>`; },
+    roundGlasses: (ch,c,accent)=>{ const [[x1,y1],[x2,y2]]=ch.eyes, e=ch.er, y=(y1+y2)/2, R=e*1.35;
+      return `<g class="acc" fill="none" stroke="#3B2A1E" stroke-width="2.6"><circle cx="${x1}" cy="${y}" r="${R}" fill="#FFFFFF" fill-opacity=".12"/><circle cx="${x2}" cy="${y}" r="${R}" fill="#FFFFFF" fill-opacity=".12"/>
+        <path d="M${x1+R} ${y} Q${(x1+x2)/2} ${y-e*.6} ${x2-R} ${y}"/><path d="M${x1-R} ${y-e*.2} L${x1-R-e*.6} ${y-e*.4} M${x2+R} ${y-e*.2} L${x2+R+e*.6} ${y-e*.4}" stroke-linecap="round"/></g>`; },
+    beret: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r-12} ${x} ${y})">
+      <path d="M${x-20} ${y+4} Q${x-24} ${y-12} ${x} ${y-13} Q${x+26} ${y-12} ${x+22} ${y+3} Q${x} ${y+9} ${x-20} ${y+4} Z" fill="#B23A48" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M${x-12} ${y-6} Q${x-4} ${y-10} ${x+6} ${y-9}" stroke="#fff" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"/>
+      <path d="M${x} ${y-13} L${x+1} ${y-19}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`; },
     sunglasses: (ch,c,accent)=>{ const [[x1,y1],[x2,y2]]=ch.eyes, e=ch.er, w=e*2.6, h=e*1.9, y=(y1+y2)/2;
       const lens=(cx)=>`<rect x="${cx-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${e*.7}" fill="${INK}" stroke="${INK}" stroke-width="2"/>
         <path d="M${cx-w/2+e*.55} ${y-h/2+e*.6} L${cx-w/2+e*1.25} ${y-h/2+e*.6}" stroke="#fff" stroke-width="2.2" opacity=".55" stroke-linecap="round"/>`;
@@ -278,10 +309,11 @@ const MascotArt = (()=>{
         <path d="M${x1+w/2} ${y-h*.18} Q${(x1+x2)/2} ${y-h*.42} ${x2-w/2} ${y-h*.18}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
         <path d="M${x1-w/2} ${y-h*.2} L${x1-w/2-e*.7} ${y-h*.32}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x2+w/2} ${y-h*.2} L${x2+w/2+e*.7} ${y-h*.32}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></g>`; }
   };
-  const HEAD_ITEMS = ["partyHat","crown","cap","flower","chefHat","tyrolean","beanie"];
+  const HEAD_ITEMS = ["partyHat","crown","cap","flower","chefHat","tyrolean","beanie","pilotCap","headband","starClip","headphones","beret"];
   /* visuais especiais: trocam as cores do mascote */
-  const SKINS = {golden: {body:"#E9B744", belly:"#FFF3CC", line:"#86600F", extra:"#C9922A"}};
-  const sparkles = s => s!=="golden" ? "" : `<g class="gold-spark" fill="#FFF7D6" stroke="#C9922A" stroke-width="1.2">${[[30,48,6],[134,58,5],[128,124,4]].map(([x,y,r])=>`<path d="M${x} ${y-r} L${x+r*.3} ${y-r*.3} L${x+r} ${y} L${x+r*.3} ${y+r*.3} L${x} ${y+r} L${x-r*.3} ${y+r*.3} L${x-r} ${y} L${x-r*.3} ${y-r*.3} Z"/>`).join("")}</g>`;
+  const SKINS = {golden: {body:"#E9B744", belly:"#FFF3CC", line:"#86600F", extra:"#C9922A"},
+                 silver: {body:"#B8C1CC", belly:"#F1F4F8", line:"#5B6573", extra:"#8E99A8"}};
+  const sparkles = s => !SKINS[s] ? "" : `<g class="gold-spark" fill="${s==="silver"?"#FFFFFF":"#FFF7D6"}" stroke="${s==="silver"?"#8E99A8":"#C9922A"}" stroke-width="1.2">${[[30,48,6],[134,58,5],[128,124,4]].map(([x,y,r])=>`<path d="M${x} ${y-r} L${x+r*.3} ${y-r*.3} L${x+r} ${y} L${x+r*.3} ${y+r*.3} L${x} ${y+r} L${x-r*.3} ${y+r*.3} L${x-r} ${y} L${x-r*.3} ${y-r*.3} Z"/>`).join("")}</g>`;
 
   /* reflexo de luz: um arco claro no alto da cabeça, igual em todos */
   const SHINE = {dino:[52,52,30], lumi:[50,56,28], foxy:[48,60,26], miko:[56,42,20], bloop:[34,98,30], roki:[50,56,24]};

@@ -1,5 +1,5 @@
 s=open('src/app.html').read()
-parts={'/*MASCOTS*/':'mascots.js','/*MASCOT_ART*/':'mascot-art.js','/*BLOCK1*/':'block1.js','/*BLOCK2*/':'block2.js','/*BLOCK3*/':'block3.js',
+parts={'/*MASCOTS*/':'mascots.js','/*MASCOT_ART*/':'mascot-art.js','/*BLOCK1*/':'block1.js','/*BLOCK2*/':'block2.js','/*BLOCK3*/':'block3.js','/*BLOCK4*/':'block4.js','/*BLOCK5*/':'block5.js','/*BLOCK6*/':'block6.js','/*BLOCK7*/':'block7.js',
        '/*CHALLENGES*/':'challenges.js','/*DE_BLOCK1*/':'de-block1.js','/*DE_COURSE*/':'de-course.js'}
 for k,f in parts.items():
     assert k in s, k
