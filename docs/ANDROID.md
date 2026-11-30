@@ -91,7 +91,8 @@ O APK de desenvolvimento é só para teste. Para a Play Store será preciso um *
 ## Diferenças entre o app e o site
 O app detecta que está dentro do Capacitor (`IS_NATIVE` em `src/app.html`) e então:
 - não registra o service worker (o app já tem os arquivos dentro dele);
-- no Perfil, mostra "Você está usando o app" em vez do passo a passo de instalação.
+- no Perfil, mostra "Você está usando o app" em vez do passo a passo de instalação;
+- **pronúncia (botão 🔊 e falas dos minijogos)** usa a voz do celular pelo plugin `@capacitor-community/text-to-speech`, porque a WebView do Android não tem a voz do navegador (`speechSynthesis`). No site continua a voz do navegador. Se o celular não tiver a voz de um idioma (ex.: alemão), instale em Configurações → Sistema → Idiomas → Saída de conversão de texto em voz (o nome muda um pouco conforme a marca).
 
 Só no app, o `scripts/build-web.mjs` também:
 - **coloca as fontes dentro do app** (Baloo 2 e Nunito, dos pacotes `@fontsource`, só os caracteres latinos, ~260 KB): o app não depende de internet para ter a mesma aparência do site;
@@ -102,4 +103,5 @@ No site, nada mudou (ele continua usando o Google Fonts e não carrega o `native
 ## Testes
 - `python tests/test_android_capacitor.py` (rode `npm run build` antes): abre a pasta `www/` simulando o app Android. Confere que o jogo abre, que a fase começa, que o progresso fica salvo, que nenhum service worker é registrado e que o Perfil mostra "usando o app". Confere também que o site continua registrando o service worker.
 - `python tests/test_android_app_completo.py` (rode `npm run build` antes): abre o app sem internet (nenhum pedido para fora do app) e passa por todas as abas, uma fase, os 3 minijogos, o botão Voltar, as fontes locais, o Perfil e a reabertura com progresso salvo. É uma simulação: não substitui o teste no celular.
+- `python tests/test_android_audio.py` (rode `npm run build` antes): simula o app sem `speechSynthesis` e confere que o botão de pronúncia fala o texto certo no idioma certo (inglês e alemão) pelo plugin; confere também que o site continua usando a voz do navegador.
 - Os testes da versão web (`tests/test_*.py`) continuam valendo.
