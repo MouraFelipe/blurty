@@ -22,6 +22,7 @@ No site, o Blurty pode ser instalado na tela inicial e abre como app, até sem i
 - **Desafios surpresa:** ao lado do caminho do mapa, como um extra, aparece um 🎁 depois das fases 2 e 4 de cada bloco. Ele é opcional e só mostra o conteúdo ao abrir: uma expressão secreta, 3 exercícios novos sobre ela e 1 revanche de algo que você já errou (se houver). Errando no máximo 1, você ganha um prêmio para o mascote (óculos escuros, coroa, boné, flor, chapéu de chef ou o visual dourado, que deixa o mascote todo dourado) e +50 XP. Os itens ficam no Perfil, em "Personalize o seu mascote". Não vencer também vale: a expressão secreta já foi aprendida e a tentativa dá XP.
 - **Teste de domínio e nível:** quando todas as fases de um bloco são concluídas, aparece no fim do bloco o 🎓 Teste de domínio: 10 exercícios do bloco inteiro (2 de cada fase), misturados e sem o cartão "Aprenda". Com 80% de acertos o bloco fica dominado (🏅) e o jogador sobe de nível. O nível só sobe com bloco dominado, não com XP. O teste não trava o próximo bloco.
 - **Um bloco novo por dia (🌙):** o próximo bloco só abre no dia seguinte ao que o anterior foi concluído (ex.: terminou o Bloco 1 hoje, o Bloco 2 abre amanhã). Assim o jogador volta todo dia em vez de fazer tudo de uma vez. No mesmo dia ainda dá para fazer o teste de domínio, os desafios e a revisão. Quem já tinha blocos concluídos não perde nada (o dia de conclusão fica em `S.blockAt`).
+- **Blocos novos com data (🔒):** um bloco pode ter data de liberação (`RELEASE`, em `src/app.html`). Antes dela, ele aparece no mapa travado com "libera amanhã" ou "libera em dd/mm". Vale junto com a regra de um bloco por dia. Para liberar antes, é só trocar ou apagar a data.
 - **Sequência de dias (🔥):** conta os dias seguidos em que você conclui ao menos uma atividade (fase, revisão ou desafio). No primeiro dia novo, aparece uma comemoração: o mascote faz uma ação própria, com efeito de fogo, uma fala dele e dados reais do seu progresso (recorde, o que você fez hoje, expressões estudadas e quanto falta para a próxima meta).
 - **Progresso:** XP, sequência de dias, taxa de acertos, histórico, conquistas e revisão do que você errou. Fica salvo no navegador.
 
@@ -29,11 +30,14 @@ No site, o Blurty pode ser instalado na tela inicial e abre como app, até sem i
 - Bloco 1 — First Conversations (iniciante): 5 fases, 15 exercícios.
 - Bloco 2 — Daily Life (básico): 5 fases, 15 exercícios. Abre no dia seguinte à conclusão do Bloco 1.
 - Bloco 3 — Out and About (básico): café, restaurante, compras e pedir o caminho. 5 fases, 16 exercícios. Abre no dia seguinte à conclusão do Bloco 2. Desafios: "It's on me!" (prêmio: chapéu de chef) e "What a steal!" (prêmio: visual dourado).
-- Blocos 4 e 5 aparecem como "em breve".
+- Bloco 4 — Travel Talk (intermediário): aeroporto, imigração, hotel, imprevistos e uma conversa sobre mala extraviada. Desafios: "I'm jet-lagged!" (prêmio: quepe de piloto) e "Hit the road!" (prêmio: óculos de aviador).
+- Bloco 5 — Feeling Unwell (intermediário): sintomas, farmácia, médico e emergências. **Libera em 30/11/2026.** Desafios: "Under the weather" (faixa esportiva) e "Take it easy!" (presilha de estrela).
+- Bloco 6 — At Work (intermediário): profissão, reuniões, telefone e mensagens de trabalho. **Libera em 01/12/2026.** Desafios: "Let's touch base!" (fones de ouvido) e "Piece of cake!" (óculos redondos).
+- Bloco 7 — Real Opinions (intermediário): opinar, concordar e discordar, recomendar e contar histórias. **Libera em 02/12/2026.** Desafios: "You can say that again!" (boina) e "Long story short" (visual prateado).
 - 🇩🇪 Alemão · Bloco 1 — Erste Gespräche (iniciante): cumprimentos, apresentações, perguntas, expressões do dia a dia e uma conversa. 5 fases, 15 exercícios. Desafios: "Na, alles klar?" (prêmio: chapéu tirolês) e "Macht nichts!" (prêmio: gorro de lã). No alemão o mascote fala em alemão e a voz é em alemão.
 
 ## Editar
-- Conteúdo: `src/block1.js`, `src/block2.js` e `src/block3.js` (novos blocos seguem o mesmo formato e entram em `MAIN`, em `src/app.html`, e em `src/build.py`)
+- Conteúdo: `src/block1.js` a `src/block7.js` (novos blocos seguem o mesmo formato e entram em `MAIN`, em `src/app.html`, e em `src/build.py`)
 - Alemão: `src/de-block1.js` (bloco) e `src/de-course.js` (dicas, falas do mascote e desafios). Idiomas ficam em `COURSES`, em `src/app.html`
 - Desafios surpresa e prêmios: `src/challenges.js`
 - Mascotes, cores e mensagens: `src/mascots.js`
@@ -43,4 +47,5 @@ No site, o Blurty pode ser instalado na tela inicial e abre como app, até sem i
 - Teste do Bloco 3 (fases, desafios e prêmios): `python tests/test_bloco3.py` (precisa do Playwright)
 - Teste de domínio (reprovar, aprovar e subir de nível): `python tests/test_dominio.py`
 - Desbloqueio por dia (Bloco 2 travado até amanhã e aberto no dia seguinte): `python tests/test_desbloqueio_diario.py`
+- Blocos 4 a 7 e liberação por data (joga o Bloco 4 e avança o relógio até 02/12): `python tests/test_novos_blocos.py`
 - Teste do alemão (troca de idioma, Bloco 1, desafios, XP por idioma e primeiro acesso): `python tests/test_alemao.py`
