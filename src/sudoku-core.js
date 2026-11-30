@@ -34,7 +34,7 @@ function sdkFull(rand=Math.random){
   rec(0); return g;
 }
 /* quantas letras começam preenchidas em cada nível */
-const SDK_CLUES = {easy:40, medium:32, hard:27};
+const SDK_CLUES = {easy:50, medium:42, hard:34};
 /* gera uma partida: tira letras uma a uma, só se a solução continuar única */
 function sdkMake(lv, rand=Math.random){
   const target=SDK_CLUES[lv]||40, sol=sdkFull(rand), puz=sol.slice();
