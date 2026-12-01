@@ -2,9 +2,15 @@
 
 Lista para não esquecer. Nada foi corrigido ainda (alinhado em 01/12/2026).
 
-## 1. Áudio precisa de ajuste
-- Detalhar o problema (volume, voz, sotaque, atraso, som não toca, som dos efeitos…).
-- Onde fica: `speak()` / `sayEn()` (voz) e `tone()` (efeitos sonoros) no `index.html`.
+## 1. Voz que lê palavras/frases não funciona (inclusive o botão de caixinha de som 🔊)
+- Cenário: tocar no botão de som ou ouvir a leitura automática → nenhuma voz.
+- Onde fica: `speak()` / `sayEn()` no `index.html` (usa a voz do próprio celular — `speechSynthesis`).
+- Prováveis causas:
+  - o app não escolhe uma voz instalada (`getVoices()` nunca é usado) e alguns celulares não falam sem isso;
+  - leituras automáticas com `setTimeout` podem ser bloqueadas (o celular só deixa falar logo após um toque);
+  - `cancel()` seguido de `speak()` na hora trava a fala em alguns Androids;
+  - erros são engolidos (`catch(e){}`), então não há aviso quando falha.
+- Ideia: escolher a voz do idioma, "acordar" a fala no primeiro toque e mostrar um aviso se o celular não tiver voz do idioma.
 
 ## 2. Progresso da partida se perde ao sair do app sem fechar
 - Cenário: estou no meio de uma partida, saio do app (troco de app / volto pra tela inicial), ao voltar a partida sumiu.
