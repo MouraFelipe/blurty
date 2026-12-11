@@ -1,16 +1,16 @@
 # Correções pendentes — Blurty
 
-Lista para não esquecer. Nada foi corrigido ainda (alinhado em 01/12/2026).
+Lista para não esquecer. Alinhado em 01/12/2026. Item 1 corrigido em 11/12/2026 (PRs #17 e #18); itens 2 e 3 pendentes.
 
-## 1. Voz que lê palavras/frases não funciona (inclusive o botão de caixinha de som 🔊)
-- Cenário: tocar no botão de som ou ouvir a leitura automática → nenhuma voz.
-- Onde fica: `speak()` / `sayEn()` no `index.html` (usa a voz do próprio celular — `speechSynthesis`).
-- Prováveis causas:
-  - o app não escolhe uma voz instalada (`getVoices()` nunca é usado) e alguns celulares não falam sem isso;
-  - leituras automáticas com `setTimeout` podem ser bloqueadas (o celular só deixa falar logo após um toque);
-  - `cancel()` seguido de `speak()` na hora trava a fala em alguns Androids;
-  - erros são engolidos (`catch(e){}`), então não há aviso quando falha.
-- Ideia: escolher a voz do idioma, "acordar" a fala no primeiro toque e mostrar um aviso se o celular não tiver voz do idioma.
+## 1. Voz que lê palavras/frases não funciona (inclusive o botão de caixinha de som 🔊) — ✅ corrigido, falta validar no celular
+- **App Android (APK): corrigido no PR #17.** A WebView do Android não tem `speechSynthesis`; o app usa a voz do aparelho pelo plugin `@capacitor-community/text-to-speech`. Requer gerar e instalar um APK novo.
+- **Site (navegador / app instalado pelo site): corrigido no PR #18**, em `speak()`/`webSpeak()` (`src/app.html`):
+  - escolhe uma voz instalada do idioma (`getVoices()`, atualiza em `voiceschanged`);
+  - fala pedida antes do primeiro toque fica guardada e sai no primeiro toque (que também libera as leituras automáticas com `setTimeout`);
+  - só chama `cancel()` se houver fala e espera 80 ms antes do `speak()`;
+  - avisa na tela quando falha (erro da fala, aparelho sem voz do idioma, navegador sem leitura em voz alta).
+- Testes: `tests/test_android_audio.py` (app) e `tests/test_voz_site.py` (site), ambos simulando a voz.
+- **Falta:** conferir num celular de verdade (APK novo e site). Se faltar a voz de um idioma, instalar em Configurações → Idiomas → Saída de texto em voz.
 
 ## 2. Progresso da partida se perde ao sair do app sem fechar
 - Cenário: estou no meio de uma partida, saio do app (troco de app / volto pra tela inicial), ao voltar a partida sumiu.
