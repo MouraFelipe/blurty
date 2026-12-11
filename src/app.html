@@ -440,6 +440,7 @@
   .confetti{position:fixed;top:-12px;width:9px;height:13px;z-index:50;pointer-events:none;animation:fall linear forwards;border-radius:2px}
   @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
   .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:60;animation:in .3s;max-width:90vw;text-align:center}
+  .vwarn{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:60;animation:in .3s;max-width:90vw;text-align:center;pointer-events:none}
 </style>
 </head>
 <body>
@@ -611,7 +612,59 @@ function tone(freqs){ try{ actx=actx||new (window.AudioContext||window.webkitAud
 const sfx = {ok:()=>tone([660,880]), no:()=>tone([330,262]), tap:()=>tone([520]), win:()=>tone([523,659,784,1046])};
 /* pronúncia: no navegador usa a voz do próprio navegador (speechSynthesis);
    no app Android a WebView não tem essa voz, então usa a voz do aparelho pelo plugin TextToSpeech do Capacitor */
-function webSpeak(text, lang){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=lang; u.rate=.9; speechSynthesis.speak(u); }catch(e){} }
+/* voz do navegador (site): escolhe uma voz instalada do idioma, "acorda" a fala no primeiro toque,
+   não fala colado no cancel() e avisa quando não dá para falar */
+const LANG_PT = {en:"inglês", de:"alemão", es:"espanhol", fr:"francês", it:"italiano"};
+const VOICE = {list:[], unlocked:false, pending:null, warned:{}, timer:0};
+const synth = () => { try{ return window.speechSynthesis || null; }catch(e){ return null; } };
+function loadVoices(){ const s=synth(); try{ VOICE.list = s ? (s.getVoices()||[]) : []; }catch(e){ VOICE.list=[]; } return VOICE.list; }
+function pickVoice(lang){
+  const vs = VOICE.list.length ? VOICE.list : loadVoices(), norm = l => String(l||"").replace("_","-").toLowerCase();
+  const want = norm(lang), base = want.split("-")[0];
+  const exact = vs.filter(v=>norm(v.lang)===want), same = vs.filter(v=>norm(v.lang).split("-")[0]===base);
+  const best = l => l.find(v=>v.localService) || l.find(v=>v.default) || l[0];
+  return best(exact) || best(same) || null;
+}
+function voiceWarn(key, msg){
+  if(VOICE.warned[key]) return; VOICE.warned[key]=true; console.warn("[voz]", msg);
+  const w=document.createElement("div"); w.className="vwarn"; w.setAttribute("role","status"); w.textContent=msg;
+  document.body.appendChild(w); setTimeout(()=>w.remove(), 5000);
+}
+const langPt = lang => LANG_PT[String(lang||"").slice(0,2).toLowerCase()] || "este idioma";
+function webSpeakNow(text, lang){
+  const s=synth(); if(!s || typeof SpeechSynthesisUtterance==="undefined"){ voiceWarn("nosynth", "🔇 Este navegador não tem leitura em voz alta. Tente o Chrome ou o app."); return; }
+  try{
+    const u=new SpeechSynthesisUtterance(text); u.lang=lang; u.rate=.9;
+    const v=pickVoice(lang); if(v){ try{ u.voice=v; }catch(e){} }
+    else if(VOICE.list.length) voiceWarn("novoice:"+lang, `🔇 Seu aparelho não tem voz em ${langPt(lang)} instalada. Instale nas configurações de voz (texto para fala).`);
+    u.onerror = e => { const er=e && e.error; if(er==="interrupted" || er==="canceled") return;
+      if(er==="not-allowed"){ VOICE.pending={text, lang}; if(VOICE.unlocked){ VOICE.unlocked=false; listenUnlock(); } return; }   // ainda sem toque: fala no próximo
+      voiceWarn("err:"+er, `🔇 Não foi possível tocar a voz${er?` (${er})`:""}. Confira o volume e a voz do aparelho.`); };
+    if(s.paused) s.resume();
+    s.speak(u);
+  }catch(e){ voiceWarn("err:ex", "🔇 Não foi possível tocar a voz. Confira o volume e a voz do aparelho."); console.warn("[voz]", e); }
+}
+function webSpeak(text, lang){
+  const s=synth();
+  /* sem nenhum toque ainda o navegador bloqueia a fala: guarda a última e fala no primeiro toque */
+  const ua=navigator.userActivation; if(!VOICE.unlocked && ua && !ua.hasBeenActive){ VOICE.pending={text, lang}; return; }
+  clearTimeout(VOICE.timer);
+  /* cancel() seguido de speak() na hora trava a fala em alguns Androids: só cancela se houver fala e espera um pouco */
+  if(s && (s.speaking || s.pending)){ try{ s.cancel(); }catch(e){} VOICE.timer=setTimeout(()=>webSpeakNow(text, lang), 80); }
+  else webSpeakNow(text, lang);
+}
+function unlockVoice(){
+  if(VOICE.unlocked) return; VOICE.unlocked=true;
+  ["pointerdown","touchstart","keydown"].forEach(t=>document.removeEventListener(t, unlockVoice, true));
+  const s=synth(); if(!s) return; loadVoices();
+  const p=VOICE.pending; VOICE.pending=null;
+  if(p){ webSpeakNow(p.text, p.lang); return; }
+  try{ const u=new SpeechSynthesisUtterance(" "); u.volume=0; s.speak(u); }catch(e){}   // fala muda: libera a voz para as leituras automáticas
+}
+function listenUnlock(){ ["pointerdown","touchstart","keydown"].forEach(t=>document.addEventListener(t, unlockVoice, {capture:true, passive:true})); }
+(()=>{ const s=synth(); if(!s) return; loadVoices();
+  try{ s.addEventListener ? s.addEventListener("voiceschanged", loadVoices) : (s.onvoiceschanged=loadVoices); }catch(e){}
+  listenUnlock(); })();
 function nativeTTS(){ try{ const C=window.Capacitor; if(!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return (C.Plugins && C.Plugins.TextToSpeech) || (C.registerPlugin && C.registerPlugin("TextToSpeech")) || null; }catch(e){ return null; } }
 function speak(text, lang){
   lang = lang || CUR.lang;
