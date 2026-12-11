@@ -1,0 +1,8 @@
+{
+  "appId": "com.blurty.app",
+  "appName": "Blurty",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F7F5F0"
+  }
+}

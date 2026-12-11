@@ -1,0 +1,28 @@
+{
+  "name": "blurty",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blurty it out! Aprenda idiomas jogando. Versão web (GitHub Pages) e app Android (Capacitor).",
+  "scripts": {
+    "build": "node scripts/build-index.mjs && node scripts/build-web.mjs",
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:open": "npx cap open android",
+    "android:run": "npm run cap:sync && npx cap run android"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MouraFelipe/blurty.git"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@fontsource/baloo-2": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0"
+  }
+}

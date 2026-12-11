@@ -2604,7 +2604,16 @@ function tone(freqs){ try{ actx=actx||new (window.AudioContext||window.webkitAud
     const t=actx.currentTime+i*.09; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.14,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.22);
     o.connect(g).connect(actx.destination); o.start(t); o.stop(t+.25); }); }catch(e){} }
 const sfx = {ok:()=>tone([660,880]), no:()=>tone([330,262]), tap:()=>tone([520]), win:()=>tone([523,659,784,1046])};
-function speak(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=CUR.lang; u.rate=.9; speechSynthesis.speak(u); }catch(e){} }
+/* pronúncia: no navegador usa a voz do próprio navegador (speechSynthesis);
+   no app Android a WebView não tem essa voz, então usa a voz do aparelho pelo plugin TextToSpeech do Capacitor */
+function webSpeak(text, lang){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=lang; u.rate=.9; speechSynthesis.speak(u); }catch(e){} }
+function nativeTTS(){ try{ const C=window.Capacitor; if(!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return (C.Plugins && C.Plugins.TextToSpeech) || (C.registerPlugin && C.registerPlugin("TextToSpeech")) || null; }catch(e){ return null; } }
+function speak(text, lang){
+  lang = lang || CUR.lang;
+  const tts = nativeTTS();
+  if(!tts){ webSpeak(text, lang); return; }
+  try{ tts.speak({text, lang, rate:.9}).catch(()=>webSpeak(text, lang)); }catch(e){ webSpeak(text, lang); }
+}
 document.addEventListener("click", e=>{ const s=e.target.closest("[data-say]"); if(s){ e.stopPropagation(); speak(s.dataset.say); } });
 function confetti(n=60){
   const cs = getComputedStyle(document.documentElement);
@@ -2850,8 +2859,10 @@ function achScreen(){
 
 /* app no celular (site): instalar na tela inicial */
 const SITE_URL = "https://mourafelipe.github.io/blurty/";
-const ON_SITE = /(^|\.)github\.io$/i.test(location.hostname) || location.hostname==="localhost";
-const IS_APP = (()=>{ try{ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }catch(e){ return false; } })();
+/* app Android (Capacitor): roda dentro do app, então não usa service worker nem mostra o passo a passo de instalar */
+const IS_NATIVE = (()=>{ try{ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }catch(e){ return false; } })();
+const ON_SITE = !IS_NATIVE && (/(^|\.)github\.io$/i.test(location.hostname) || location.hostname==="localhost");
+const IS_APP = IS_NATIVE || (()=>{ try{ return matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }catch(e){ return false; } })();
 const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt=e; const b=document.getElementById("appbox"); if(b){ b.innerHTML=appBox(); bindApp(); } });
@@ -9350,7 +9361,7 @@ function gamesScreen(){
     sfx.tap(); GAME_START(id)(GAME_LEVELS[i].id); });
 }
 function quitGame(){ if(G) clearTimeout(G.idle); G=null; tab="games"; render(); window.scrollTo(0,0); }
-function sayEn(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=.9; speechSynthesis.speak(u); }catch(e){} }
+function sayEn(text){ speak(text, "en-US"); }
 
 /* fim de partida (os dois jogos): XP, vitórias, sequência e desbloqueio */
 function gameEnd(win, title, statsHTML, extraHTML, bonus){

@@ -45,7 +45,7 @@ function gamesScreen(){
     sfx.tap(); GAME_START(id)(GAME_LEVELS[i].id); });
 }
 function quitGame(){ if(G) clearTimeout(G.idle); G=null; tab="games"; render(); window.scrollTo(0,0); }
-function sayEn(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=.9; speechSynthesis.speak(u); }catch(e){} }
+function sayEn(text){ speak(text, "en-US"); }
 
 /* fim de partida (os dois jogos): XP, vitórias, sequência e desbloqueio */
 function gameEnd(win, title, statsHTML, extraHTML, bonus){
