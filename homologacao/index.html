@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F7F5F0">
 <title>Blurty (homologação)</title>
 <meta name="description" content="Aprenda inglês conversando, sem medo de errar.">
-
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2920,7 +2920,7 @@ const IS_APP = IS_NATIVE || (()=>{ try{ return matchMedia("(display-mode: standa
 const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt=e; const b=document.getElementById("appbox"); if(b){ b.innerHTML=appBox(); bindApp(); } });
-if (ON_SITE && "serviceWorker" in navigator) { try{ Promise.resolve().catch(()=>{}); }catch(e){} }
+if (ON_SITE && "serviceWorker" in navigator) { try{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){} }
 function appBox(){
   if (IS_APP) return `<h4>✔ Você está usando o app</h4><p>O Blurty abre direto da tela inicial, como um app.</p>`;
   if (!ON_SITE) return `<h4>Instale pelo site</h4><p>Abra o Blurty pelo site no celular para colocar o ícone na tela inicial.</p><a class="btn ghost" href="${SITE_URL}" target="_blank" rel="noopener">Abrir o site</a>`;
