@@ -288,6 +288,10 @@
   .themes span{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--muted)}.themes .on{border-color:var(--ok);background:var(--ok-l);color:var(--ink)}
   .review-m{text-align:left;margin-top:14px;display:grid;gap:8px}.review-m>small{color:var(--muted);font-weight:800;text-align:center}
   .review-m div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}.review-m div small{display:block;color:var(--muted);font-weight:700;margin-top:2px}
+  /* Modo Prova */
+  .ptext{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;text-align:left}
+  .ptext summary{font-weight:900;cursor:pointer;color:var(--accent)}.ptext p{margin:10px 0 0;font-size:16px;line-height:1.5}
+  .pv h3{font-size:20px;line-height:1.3}.pv .opt{font-size:16px}
   /* English Sudoku */
   .sdk-count{text-align:center;font-weight:800;color:var(--muted);margin:0 0 8px}.sdk-count b{color:var(--ink)}
   .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,396px);margin:0 auto 12px;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
@@ -2548,7 +2552,7 @@ const myReview = ()=>Object.keys(S.review).filter(id=>QUESTIONS[id] && QUESTIONS
 const KEY = "blurty-v2";
 const fresh = ()=>({profile:{mascot:null, skin:null, accessories:[]}, phases:{}, xp:0, streak:0, best:0, last:null,
                      days:{}, history:[], review:{}, achieved:{}, stats:{answered:0, correct:0, cleared:0}, challenges:{}, items:[], tipN:0,
-                     course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}, games:{grid:{}, sentence:{}, sudoku:{}, missao:{}}, missao:{}});
+                     course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}, games:{grid:{}, sentence:{}, sudoku:{}, missao:{}, prova:{}}, missao:{}, prova:{}});
 let S = fresh(), storageOK = true;
 try{ const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); }catch(e){ storageOK = false; }
 S.stats = Object.assign({answered:0, correct:0, cleared:0}, S.stats);
@@ -2566,7 +2570,8 @@ setCourse(S.course);
 if (!S.mastery || typeof S.mastery!=="object") S.mastery = {};
 if (!S.games || typeof S.games!=="object") S.games = {};
 if (!S.missao || typeof S.missao!=="object") S.missao = {};
-["grid","sentence","sudoku","missao"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
+if (!S.prova || typeof S.prova!=="object") S.prova = {};
+["grid","sentence","sudoku","missao","prova"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
 /* desbloqueio por dia: guarda o dia em que cada bloco foi concluído. Blocos já concluídos antes desta regra contam como de outro dia (nada fica travado para quem já jogava) */
 if (!S.blockAt || typeof S.blockAt!=="object") S.blockAt = {};
 Object.values(COURSES).forEach(co=>co.blocks.forEach(b=>{ if(!S.blockAt[b.id] && b.phases.every(p=>S.phases[p.id] && S.phases[p.id].stars)) S.blockAt[b.id]="0000-00-00"; }));
@@ -3061,7 +3066,7 @@ function dropMatch(kind){ const d=readMatches(); delete d[kind]; writeMatches(d)
 function endMatch(kind){ if(LIVE!==kind) return; LIVE=null; dropMatch(kind); }
 
 const GAME_STATE = {grid:["letters","words","found","path","hints","ok","n","miss","assist","msg","mood","meanW"],
-  sentence:["picks","k","ok","n","res"], sudoku:["P","g","sel","hints","ok","n","msg","mood","meanW"], missao:["picks","k","ok","n","res","news"]};
+  sentence:["picks","k","ok","n","res"], sudoku:["P","g","sel","hints","ok","n","msg","mood","meanW"], missao:["picks","k","ok","n","res","news"], prova:["picks","ord","ans","k","ok","n","on"]};
 function packGame(){ const o={game:G.game, lv:G.lv, course:CUR.id}; GAME_STATE[G.game].forEach(k=>o[k]=G[k]);
   if(G.hidden) o.hidden=[...G.hidden]; if(G.got) o.got=[...G.got]; return o; }
 function resumeGame(d){
@@ -3069,6 +3074,7 @@ function resumeGame(d){
   if(d.game==="grid"){ G.cfg=GRID_CFG[d.lv]; G.hidden=new Set(d.hidden); gridScreen(); }
   else if(d.game==="sudoku"){ G.got=new Set(d.got); sudokuScreen(); }
   else if(d.game==="missao"){ G.k=G.n; G.n?missaoQ():missaoIntro(); }                                  // questão já respondida não volta
+  else if(d.game==="prova") G.on?provaQ():provaIntro();
   else { G.cfg=SENT_CFG[d.lv]; G.pool=sentencePool(); G.k=G.n; G.n?sentenceQ():sentenceIntro(); }   // frase já respondida não volta
 }
 /* exercício já respondido não volta: o acerto e o XP dele já contaram */
@@ -3089,7 +3095,8 @@ function matchCard(kind){
   try{
     if(kind==="G"){ const g=GAMES[d.game], lv=GAME_LEVELS.find(x=>x.id===d.lv);
       const s=d.game==="grid" ? `${d.found.length} de ${GRID_CFG[d.lv].target} palavras`
-        : d.game==="sudoku" ? `${d.g.filter(Boolean).length-d.P.clues} de ${81-d.P.clues} letras` : d.game==="missao" ? `questão ${Math.min(d.n+1,d.picks.length)} de ${d.picks.length}` : `frase ${Math.min(d.n+1,d.picks.length)} de ${d.picks.length}`;
+        : d.game==="sudoku" ? `${d.g.filter(Boolean).length-d.P.clues} de ${81-d.P.clues} letras` : d.game==="missao" ? `questão ${Math.min(d.n+1,d.picks.length)} de ${d.picks.length}`
+        : d.game==="prova" ? `questão ${d.k+1} de ${d.picks.length}` : `frase ${Math.min(d.n+1,d.picks.length)} de ${d.picks.length}`;
       return {d, t:`${g.e} ${g.t} · ${lv.name}`, s}; }
     if(!d.left.every(([id])=>QUESTIONS[id])) return null;
     const t=d.mode==="phase" ? `${PHASES[d.id].p.emoji} ${PHASES[d.id].p.title}` : d.mode==="mastery" ? `🎓 Teste de domínio · ${MAIN.find(b=>b.id===d.id).title}`
@@ -9496,7 +9503,7 @@ const TRAIN_TALK = {
    1) Letter Grid: grade de letras; use as letras em qualquer ordem para formar palavras em inglês que existem.
       Se o jogador travar (2 erros seguidos, 25 s sem achar palavra ou toque na dica), as letras que não continuam nenhuma palavra ficam apagadas.
    2) Treino com o mascote: o mascote fala uma palavra e você monta uma frase real com ela.
-   3) English Sudoku (src/sudoku.js) e 4) Missão Sargento, gramática de concurso militar (src/missao.js).
+   3) English Sudoku (src/sudoku.js) e 4) Missão Sargento, gramática de concurso militar (src/missao.js); 5) Modo Prova, simulado com texto (src/prova.js).
    Cada um tem Fácil, Médio e Difícil. Começa no Fácil; 3 vitórias abrem o próximo nível.
    Progresso em S.games = {grid:{easy, medium, hard}, sentence:{...}} (vitórias por nível).
    ========================================================= */
@@ -9507,9 +9514,10 @@ const GAMES = {
   grid: {e:"🔤", t:"Letter Grid", pt:"Grade de letras", d:"Use as letras em qualquer ordem e forme palavras em inglês. Se travar, o mascote te ajuda."},
   sentence: {e:"🗨️", t:"Treino com o mascote", pt:"Monte a frase", d:"Seu mascote fala uma palavra e você monta uma frase de verdade com ela."},
   sudoku: {e:"🧩", t:"English Sudoku", pt:"Sudoku de letras", d:"Sudoku 9×9 com letras no lugar dos números. Cada quadro 3×3 esconde palavras de 3 letras em inglês."},
-  missao: {e:"🎖️", t:"Missão Sargento", pt:"Gramática de concurso militar", d:"Leve seu mascote até a bandeira! Complete frases, cace erros e suba de patente. Os temas em que você erra voltam mais vezes."}
+  missao: {e:"🎖️", t:"Missão Sargento", pt:"Gramática de concurso militar", d:"Leve seu mascote até a bandeira! Complete frases, cace erros e suba de patente. Os temas em que você erra voltam mais vezes."},
+  prova: {e:"📝", t:"Modo Prova", pt:"Simulado de concurso militar", d:"Um texto para interpretar e questões mais difíceis, sem ajuda no meio. O gabarito comentado vem no fim."}
 };
-const GAME_START = id => ({grid:startGrid, sentence:startSentence, sudoku:startSudoku, missao:startMissao})[id];
+const GAME_START = id => ({grid:startGrid, sentence:startSentence, sudoku:startSudoku, missao:startMissao, prova:startProva})[id];
 /* Letter Grid: tamanho da grade, palavras para vencer, tamanho mínimo e letras escondidas (cada palavra certa revela uma) */
 const GRID_CFG = {easy:{n:3, target:5, min:3, hide:1}, medium:{n:4, target:10, min:3, hide:3}, hard:{n:5, target:12, min:4, hide:5}};
 /* Treino: quantas frases por rodada, acertos para vencer, tamanho das frases, peças falsas e se mostra a tradução antes */
@@ -9532,7 +9540,7 @@ function gamesScreen(){
     <div class="hello">${mbox("welcome")}<div class="bubble left">${esc(l[0])}<small>${esc(l[1])}</small></div></div>
     ${resumeHTML("G")}
     <div class="ghead"><h2>🎮 Minijogos</h2><span>Comece no Fácil. Vença ${WINS_TO_UNLOCK} partidas para abrir o próximo nível.</span></div>
-    ${card("grid")}${card("sentence")}${card("sudoku")}${CUR.id==="en"?card("missao"):""}
+    ${card("grid")}${card("sentence")}${card("sudoku")}${CUR.id==="en"?card("missao")+card("prova"):""}
   </div>${nav()}`;
   bindNav(); bindResume();
   app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const id=b.dataset.g, i=+b.dataset.lv;
@@ -10142,7 +10150,8 @@ const MISSAO = [
    8 questões por missão; 6 certas levam o mascote até a bandeira.
    Tema dominado = 4 questões diferentes do tema certas na última vez em que apareceram. Se errar, cai.
    A patente vem dos temas dominados, não do XP. Temas fracos são sorteados mais vezes.
-   Progresso em S.missao = {tema:{q:{índice:1 certa | 0 errada}, last:[índices recentes]}}.
+   Revisão: tema dominado volta depois de 3, 7, 21 e 60 dias (due e gap). Tema errado no Modo Prova volta logo (flag).
+   Progresso em S.missao = {tema:{q:{índice:1 certa | 0 errada}, last:[índices recentes], due:"aaaa-mm-dd", gap:dias, flag:1}}.
    ========================================================= */
 const MS_LEN = 8, MS_NEED = 6, MS_MASTER = 4, MS_THEME_XP = 10;
 const MS_BY = Object.fromEntries(MISSAO.map(m=>[m.id, m]));
@@ -10151,6 +10160,11 @@ const msRight = id => Object.values((S.missao[id]||{}).q||{}).filter(Boolean).le
 const msMastered = id => msRight(id)>=MS_MASTER;
 const msCount = () => MISSAO.filter(m=>msMastered(m.id)).length;
 const rankAt = n => RANKS.filter(r=>n>=r[0]).pop();
+const MS_GAPS = [3,7,21,60], MS_REV_MAX = 3;
+const inDays = n => dayStr(new Date(Date.now()+n*864e5));
+const msDue = id => { const st=S.missao[id]||{}; return msMastered(id) && !!st.due && st.due<=dayStr(); };
+const msDueList = () => MISSAO.filter(m=>msDue(m.id));
+function msFlag(id){ const st=S.missao[id]=S.missao[id]||{q:{}, last:[]}; st.flag=1; }
 const msStrip = w => w.replace(/[.,!?;:]/g,"");
 /* frase certa de cada questão, para mostrar e ler em voz alta */
 function msFixed(q){
@@ -10159,7 +10173,7 @@ function msFixed(q){
   const out=q[1].split(" ").map(w=>msStrip(w)===q[2] ? (q[3]==="—" ? "" : w.replace(q[2],q[3])) : w).filter(Boolean).join(" ");
   return out[0].toUpperCase()+out.slice(1);
 }
-/* sorteio: temas fracos pesam mais; nos níveis de cima entram 2 questões de revisão dos níveis anteriores */
+/* sorteio: primeiro até 3 temas para rever (vencidos ou errados na prova); temas fracos pesam mais; nos níveis de cima entram 2 questões de revisão dos níveis anteriores */
 function msPick(lv){
   const li=GAME_LEVELS.findIndex(x=>x.id===lv), lvOf=m=>GAME_LEVELS.findIndex(x=>x.id===m.lv);
   const draw=(list,n)=>{ const out=[]; let bag=[];
@@ -10167,7 +10181,9 @@ function msPick(lv){
       if(!bag.length) bag=list.map(m=>({m, k:Math.random()/(1+Math.max(0,MS_MASTER-msRight(m.id)))})).sort((a,b)=>a.k-b.k).map(x=>x.m);
       out.push(bag.shift()); }
     return out; };
-  const old=MISSAO.filter(m=>lvOf(m)<li), themes=draw(MISSAO.filter(m=>m.lv===lv), MS_LEN-(old.length?2:0)).concat(old.length?draw(old,2):[]);
+  const rev=shuffle(MISSAO.filter(m=>msDue(m.id) || ((S.missao[m.id]||{}).flag && lvOf(m)<=li))).slice(0,MS_REV_MAX);
+  const rest=m=>!rev.includes(m), old=MISSAO.filter(m=>lvOf(m)<li && rest(m)), nOld=old.length?Math.max(0,2-rev.length):0;
+  const themes=rev.concat(draw(MISSAO.filter(m=>m.lv===lv && rest(m)), MS_LEN-rev.length-nOld), nOld?draw(old,nOld):[]);
   const used=new Set();
   return shuffle(themes).map(m=>{ const st=S.missao[m.id]||{}, last=st.last||[];
     /* primeiro as nunca vistas, depois as erradas, depois as certas mais antigas */
@@ -10175,8 +10191,13 @@ function msPick(lv){
     const i=m.q.map((_,i)=>i).filter(i=>!used.has(m.id+i)).sort((a,b)=>score(a)-score(b))[0]; used.add(m.id+i); return [m.id,i]; });
 }
 function msSave(id, i, ok){
-  const st=S.missao[id]=S.missao[id]||{q:{}, last:[]}, was=msMastered(id);
-  st.q[i]=ok?1:0; st.last=st.last.filter(x=>x!==i).concat(i).slice(-3); persist();
+  const st=S.missao[id]=S.missao[id]||{q:{}, last:[]}, was=msMastered(id), due=msDue(id);
+  if(ok) delete st.flag;
+  st.q[i]=ok?1:0; st.last=st.last.filter(x=>x!==i).concat(i).slice(-3);
+  if(!msMastered(id)){ delete st.due; delete st.gap; }
+  else if(!st.due || (due && !ok)){ st.gap=MS_GAPS[0]; st.due=inDays(st.gap); }
+  else if(due){ st.gap=MS_GAPS[Math.min(MS_GAPS.indexOf(st.gap)+1, MS_GAPS.length-1)]; st.due=inDays(st.gap); }       // lembrou depois de dias: espera mais
+  persist();
   return !was && msMastered(id);
 }
 function startMissao(lv){ G={game:"missao", lv, picks:msPick(lv), k:0, ok:0, n:0, res:[], news:[]}; missaoIntro(); }
@@ -10192,9 +10213,9 @@ function missaoIntro(){
   app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:0%"></i></div><div class="qcount">0/${G.picks.length}</div></div>
     <div class="end" style="padding-top:8px">${mbox("excited")}<h2>Missão Sargento</h2><div class="sub">${lv.name} · ${MS_LEN} questões · acerte ${MS_NEED} para chegar à bandeira</div>
       <div class="bubble">Ready for the mission? Let's march!<small>Pronto para a missão? Vamos marchar!</small></div>
-      ${rankHTML()}
+      ${rankHTML()}${msDueList().length?`<div class="newach"><b>🔁 Revisão: ${msDueList().length} tema${msDueList().length>1?"s":""}</b>Já faz alguns dias. Vamos ver se você ainda lembra?</div>`:""}
       <div class="themes">${MISSAO.filter(m=>m.lv===G.lv).map(m=>`<span class="${msMastered(m.id)?"on":""}">${msMastered(m.id)?"✓ ":""}${esc(m.t)} ${Math.min(msRight(m.id),MS_MASTER)}/${MS_MASTER}</span>`).join("")}</div>
-      <div class="tip" style="text-align:left;margin-top:14px">💡 Um tema fica dominado quando você acerta ${MS_MASTER} questões diferentes dele.</div>
+      <div class="tip" style="text-align:left;margin-top:14px">💡 Um tema fica dominado quando você acerta ${MS_MASTER} questões diferentes dele. Depois de alguns dias, ele volta para revisão.</div>
     </div><div class="foot"><button class="btn" id="go">Começar a missão</button></div></div>`;
   document.getElementById("quit").onclick=quitGame; keepMatch("G");
   document.getElementById("go").onclick=()=>{ sfx.tap(); missaoQ(); };
@@ -10240,6 +10261,221 @@ function finishMissao(){
   const wrong=G.picks.filter((_,k)=>!G.res[k]);
   const extra=wrong.length?`<div class="review-m"><small>Vale rever antes da próxima missão:</small>${wrong.map(([id,i])=>{ const q=MS_BY[id].q[i]; return `<div><b>${esc(msFixed(q))}</b><small>${esc(MS_BY[id].t)}: ${esc(q[q.length-1])}</small></div>`; }).join("")}</div>`:"";
   gameEnd(win, win?"Missão cumprida!":"Boa marcha!", stats, extra, news.map(id=>[`Tema dominado: ${MS_BY[id].t}`, MS_THEME_XP]));
+}
+
+
+/* =========================================================
+   MODO PROVA — textos e questões (tudo próprio, em estilo de concurso)
+   PV_TEXTS: {id, lv, t:título, x:[parágrafos], q:[[pergunta, "certa|errada|errada|errada", explicação]]}
+   PV_GRAM: [nível, tema da Missão (id em missao-data.js), enunciado, "certa|errada|errada|errada", explicação]
+   A primeira alternativa é a certa; a tela embaralha. A posição na lista faz parte do id salvo:
+   questão nova entra sempre no FIM da lista do nível ou do texto.
+   ========================================================= */
+const PV_TEXTS = [
+  /* ---------- Fácil ---------- */
+  {id:"e1", lv:"easy", t:"A New Neighbor", x:[
+    "Laura lives in a small apartment with her cat, Milo. Last week, a new neighbor moved in next door. His name is Daniel and he is a music teacher.",
+    "Daniel plays the piano every evening. At first, Laura was worried because she wakes up at five to work at a bakery. But his music is soft, and he always stops before nine. Now Milo sits near the wall and listens to every song."], q:[
+    ["Why was Laura worried at first?","She has to wake up very early.|She doesn't like cats.|She is afraid of Daniel.|She wants to learn the piano.","Ela acorda às cinco: “she wakes up at five to work at a bakery”."],
+    ["What does Daniel do for a living?","He teaches music.|He works at a bakery.|He sells pianos.|He takes care of cats.","“He is a music teacher.”"],
+    ["In “he always stops before nine”, the word “he” refers to","Daniel|Milo|Laura|the baker","Quem toca e para antes das nove é o Daniel."],
+    ["According to the text, Milo","enjoys the music.|runs away from the music.|lives with Daniel.|sleeps all evening.","Ele se senta perto da parede e escuta todas as músicas."]]},
+  {id:"e2", lv:"easy", t:"The Lost Phone", x:[
+    "Yesterday, Pedro found a phone on the bus. There was no name on it, and the battery was almost dead. He gave it to the driver, but the driver said, “Keep it. Nobody ever comes back.”",
+    "Pedro didn't agree. He took the phone home and charged it. Ten minutes later, it rang. An old woman was crying: the phone had the only photos of her husband. Pedro met her that night, and she gave him a homemade cake."], q:[
+    ["What did Pedro do after he took the phone home?","He charged it.|He sold it.|He called the driver.|He deleted the photos.","“He took the phone home and charged it.”"],
+    ["The phone was important to the woman because of","the photos of her husband.|its price.|the driver's number.|a cake recipe.","O celular tinha as únicas fotos do marido dela."],
+    ["The driver thought that","the owner would not look for the phone.|Pedro was the owner.|the phone was new.|the woman was his friend.","Ele disse: “Nobody ever comes back.” (Ninguém nunca volta.)"],
+    ["The word “rang” is the past of","ring|run|rain|range","Ring, rang, rung: tocar (telefone). Run vira ran."]]},
+  {id:"e3", lv:"easy", t:"Saturday Market", x:[
+    "Every Saturday, there is a street market near my house. It opens at seven and closes at one. My grandmother goes there early because the fruit is fresher in the morning. I go with her, but I usually prefer to arrive at noon.",
+    "Why? At the end of the market, everything is cheaper. Last Saturday, I bought ten oranges for the price of five. My grandmother laughed and said, “Yes, but look at them!” Half of the oranges were bad."], q:[
+    ["The grandmother goes early because","the fruit is better.|the prices are lower.|the market closes at seven.|she works there.","“The fruit is fresher in the morning.”"],
+    ["At the end of the market, the prices are","lower.|higher.|the same.|a secret.","“Everything is cheaper.” Cheaper = mais barato."],
+    ["How many oranges were good?","About five.|Ten.|None.|Fifteen.","Eram dez, e metade (half) estava ruim."],
+    ["What is the main idea of the text?","A lower price is not always a better deal.|Markets should open at noon.|Oranges are bad for you.|Grandmothers don't like markets.","Ele pagou menos, mas metade das laranjas estava ruim."]]},
+  /* ---------- Médio ---------- */
+  {id:"m1", lv:"medium", t:"The Night Shift", x:[
+    "Marcos has been a security guard at a museum for twelve years. He works from ten at night to six in the morning, when the building is empty. Most people think his job must be boring. Marcos disagrees.",
+    "“During the day, visitors take a quick photo of each painting and leave,” he says. “I can look at the same painting for an hour.” Although he never studied art, he knows every detail of the collection.",
+    "Last month, he noticed that a small painting was darker than usual. He told the director, who didn't believe him at first. However, a specialist found water behind the wall. If Marcos hadn't spoken, the painting would have been lost."], q:[
+    ["According to the text, Marcos","learned about the paintings by observing them.|has a degree in art.|works in the afternoon.|finds his job boring.","Ele nunca estudou arte, mas olha os quadros por horas e conhece cada detalhe."],
+    ["The word “However” in the last paragraph can be replaced by","But|Because|So|Or","However e but indicam contraste: mas, porém."],
+    ["What happened to the painting?","It was saved.|It was lost.|It was stolen.|It was sold.","“Would have been lost” mostra o que não aconteceu: ele avisou, e o quadro foi salvo."],
+    ["In “who didn't believe him”, “who” refers to","the director|the specialist|a visitor|Marcos","O pronome relativo retoma o que vem logo antes: the director."]]},
+  {id:"m2", lv:"medium", t:"Running Late", x:[
+    "Ana used to hate running. At school, she was always the last one to finish, and the other students laughed. So when her doctor told her to exercise, she chose swimming. The problem was that the pool was too expensive.",
+    "She started running at night so that nobody could see her. In the first week, she could hardly run for two minutes. She didn't give up, though. Six months later, she ran ten kilometers without stopping.",
+    "Today Ana runs with a group of beginners every Sunday. She stays at the back on purpose. “Somebody has to be the last one,” she says. “It might as well be someone who is smiling.”"], q:[
+    ["Why did Ana run at night at first?","She didn't want to be seen.|It was cheaper.|Her doctor told her to.|The pool was closed.","“So that nobody could see her”: para que ninguém pudesse vê-la."],
+    ["“She could hardly run for two minutes” means that","it was very difficult for her.|she ran very fast.|she trained hard every day.|she refused to run.","Hardly = quase não, mal. É diferente de hard."],
+    ["The expression “give up” means","stop trying|get up|win|get lost","Give up = desistir."],
+    ["Why does Ana stay at the back of the group today?","To make beginners feel better.|Because she is slow.|Because she is tired.|To take photos.","Ela fica atrás “on purpose” (de propósito), para o último não se sentir mal."]]},
+  {id:"m3", lv:"medium", t:"The Village Library", x:[
+    "When the only library in the village closed, Mr. Costa, a retired truck driver, had an idea. He sold his car, bought an old bus and filled it with books that people had given him.",
+    "Now the bus stops in front of a different school every day. Children can borrow as many books as they want, but there is one rule: they must tell Mr. Costa something about the story when they return a book.",
+    "“I don't check whether they are right,” he admits. “I left school when I was nine, so I haven't read most of these books myself. They are the ones who are teaching me.”"], q:[
+    ["Where did the books come from?","They were donated.|Mr. Costa wrote them.|He stole them from the library.|He bought them with the bus.","“Books that people had given him”: livros que as pessoas tinham dado."],
+    ["What must the children do when they return a book?","Say something about the story.|Pay a small amount.|Write a text.|Read it to the class.","“They must tell Mr. Costa something about the story.”"],
+    ["The word “retired” means that Mr. Costa","no longer works as a driver.|is very tired.|was fired.|is looking for a job.","Retired = aposentado. Não confunda com tired (cansado)."],
+    ["We can infer from the last paragraph that Mr. Costa","learns from the children.|was a teacher.|has read all the books.|punishes wrong answers.","Ele diz que são as crianças que estão ensinando a ele."]]},
+  /* ---------- Difícil ---------- */
+  {id:"h1", lv:"hard", t:"The Last Signal", x:[
+    "For almost forty years, the lighthouse on Pine Island had been operated by the same family. When an automatic system was installed, Helena, the last keeper, was told that she was no longer needed. She was allowed to stay in the house, provided that she did not touch the equipment.",
+    "One winter night, a storm knocked out the power on the whole island. The automatic light, which was supposed to run on batteries, failed within minutes. Helena did not hesitate. She lit an old oil lamp, carried it up the 180 steps and moved it by hand until sunrise.",
+    "The next morning, the captain of a fishing boat called the coast guard to complain that the light had been slower than usual. Only then did anyone realize what she had done. The company sent her a letter. It did not thank her; it reminded her of the rule."], q:[
+    ["Helena was allowed to stay in the house on the condition that she","left the equipment alone.|worked at night.|paid the company.|repaired the batteries.","“Provided that she did not touch the equipment”: desde que não mexesse no equipamento."],
+    ["The captain complained because","the light moved more slowly.|there was no light at all.|his boat was damaged.|Helena called him.","“The light had been slower than usual”: ela estava girando a lâmpada à mão."],
+    ["The tone of the last two sentences is","ironic|grateful|enthusiastic|frightened","Ela evitou um desastre e, em vez de um obrigado, recebeu uma bronca."],
+    ["“Was supposed to run on batteries” means that the light","should have worked on batteries.|always worked on batteries.|never had batteries.|destroyed the batteries.","Be supposed to = era para. Era para funcionar, mas falhou."]]},
+  {id:"h2", lv:"hard", t:"A Useful Mistake", x:[
+    "Few students enjoy being wrong in front of others. Yet Professor Lima begins every course by asking a question that nobody in the room can answer. After a long silence, somebody finally risks a guess, which is almost always wrong. “Excellent,” she says. “Now we have something to work with.”",
+    "She claims that students who guess before hearing the explanation tend to pay more attention to it. Those who remain silent, on the other hand, often believe that they already knew the answer. In her view, the real enemy of learning is not error but the illusion of knowledge.",
+    "Not everyone is convinced. Some of her colleagues argue that shy students may feel exposed. Professor Lima has since changed her method slightly: the guesses are now written on paper, unsigned, and read aloud by her."], q:[
+    ["According to Professor Lima, the main obstacle to learning is","thinking you know something when you don't.|making mistakes in public.|being shy.|asking difficult questions.","“The illusion of knowledge”: a ilusão de saber."],
+    ["Why did she change her method?","To protect shy students.|Because the guesses were wrong.|To save time.|Because students cheated.","Os colegas disseram que alunos tímidos podiam se sentir expostos."],
+    ["“Unsigned” papers are papers","without names|without mistakes|that are blank|that are signed twice","Un- dá ideia contrária: não assinados, sem nome."],
+    ["“On the other hand” is used to","show a contrast|give an example|add a similar idea|present a result","On the other hand = por outro lado."]]},
+  {id:"h3", lv:"hard", t:"The Bridge Nobody Wanted", x:[
+    "When the city announced that a footbridge would be built over the river, most residents were against it. The money, they said, should have been spent on the hospital instead. Protests were held, and the mayor nearly lost the next election.",
+    "The bridge was opened anyway. For months, it was hardly used. Then the main road was closed for repairs, and thousands of people had no choice but to walk. Shops appeared on both sides of the river. Neighbors who had never spoken began to greet each other by name.",
+    "Two years later, a report suggested that the bridge should be taken down, since its maintenance was too expensive. The same residents who had once fought against it blocked the entrance for three days. Had the city listened to them the first time, there would have been nothing to defend."], q:[
+    ["At first, the residents believed that the money should","have gone to the hospital.|have paid for a bigger bridge.|have been given to the mayor.|have been used for the road.","“Should have been spent on the hospital instead.”"],
+    ["Why did people start using the bridge?","The main road was closed.|The shops were cheaper.|The mayor asked them to.|The hospital moved.","Com a rua principal em obras, tiveram que ir a pé."],
+    ["“Had the city listened to them” is equivalent to","If the city had listened to them|When the city listened to them|Because the city listened to them|Although the city listened to them","Sem o “if”, o “had” vai para a frente. É o tipo 3: a cidade não ouviu."],
+    ["What changed between the beginning and the end of the text?","The residents' opinion of the bridge.|The place of the bridge.|The name of the city.|The price of the hospital.","Antes eram contra a ponte. No fim, lutaram para mantê-la."]]}
+];
+const PV_GRAM = [
+  /* ---------- Fácil ---------- */
+  ["easy","count","Choose the correct sentence.","The information you gave me was useful.|The informations you gave me were useful.|The information you gave me were useful.|An information you gave me was useful.","Information é incontável: sem plural, sem “an” e com verbo no singular."],
+  ["easy","plural","The ___ put the ___ on the shelves.","women / knives|womans / knifes|women / knifes|womens / knives","Woman, women; knife, knives."],
+  ["easy","plural","All the plural forms are correct in","feet, mice, boxes|foots, mice, boxes|feet, mouses, boxes|feet, mice, boxs","Foot, feet; mouse, mice; box, boxes."],
+  ["easy","genit","“The car of my parents” is the same as","my parents' car|my parent's car|my parents's car|my car's parents","Plural com S leva só o apóstrofo. “My parent's” seria de um só."],
+  ["easy","pers","Replace the names: “Paul gave Ana and me the tickets.”","He gave us the tickets.|He gave we the tickets.|Him gave us the tickets.|He gave them the tickets.","Paul = he (sujeito). Ana and me = us (objeto)."],
+  ["easy","poss","I finished ___ homework, but Julia didn't finish ___.","my / hers|mine / her|my / her|mine / hers","Antes de substantivo: my. Sozinho: hers."],
+  ["easy","poss","The children made the cake by ___.","themselves|theirselves|them|himself","They pede themselves. By themselves = sozinhos."],
+  ["easy","wh","“___ did you talk to at the party?” “To Mark.”","Who|Whose|Which|What","A resposta é uma pessoa: who."],
+  ["easy","wh","Choose the correct question for: “Ana broke the window.”","Who broke the window?|Who did break the window?|Who did Ana broke?|Who broken the window?","Pergunta sobre o sujeito não usa “did”."],
+  ["easy","art","He is ___ honest man and works at ___ university.","an / a|a / an|an / an|a / a","O H de honest é mudo: an. University começa com som de “iu”: a."],
+  ["easy","art","Choose the correct sentence.","She plays the piano and tennis.|She plays piano and the tennis.|The she plays piano.|She plays a tennis and the piano.","Instrumento leva “the”; esporte não leva artigo."],
+  ["easy","pres","My brother ___ in a bank, but he ___ his job.","works / doesn't like|work / doesn't like|works / doesn't likes|works / don't like","He pede S no afirmativo. Depois de doesn't, o verbo fica normal."],
+  ["easy","pres","In “The train leaves at six tomorrow”, the Simple Present indicates","a scheduled future|a past action|something happening now|an order","Horário marcado: futuro programado."],
+  ["easy","presc","Which sentence is about a future plan?","We're traveling to Bahia next month.|We're having lunch right now.|Look, it's snowing!|She is sleeping, be quiet.","Present Continuous com “next month” é plano combinado."],
+  ["easy","presc","In “Smoking is not allowed here”, the word “smoking” is","a noun|a verb in the continuous form|an adjective|an adverb","É o sujeito da frase, então funciona como substantivo."],
+  ["easy","imper","Choose the correct negative of “Let's wait.”","Let's not wait.|Let's don't wait to.|Not let's wait.|Let not us waiting.","A negativa de let's é let's not."],
+  ["easy","noun","The missing word is a noun: “His ___ surprised us.”","kindness|kind|kindly|kinder","O final -ness forma substantivos: gentileza."],
+  /* ---------- Médio ---------- */
+  ["medium","quant","There were ___ people at the show, so it was canceled.","few|a few|little|a little","People é contável, e a ideia é negativa (cancelado): few."],
+  ["medium","quant","We have ___ sugar, but ___ eggs.","a little / a lot of|a few / much|many / little|few / many","Sugar é incontável: a little. Eggs é contável: a lot of."],
+  ["medium","indef","“There is nothing in the fridge” is the same as","There isn't anything in the fridge.|There isn't nothing in the fridge.|There is anything in the fridge.|There aren't nothing in the fridge.","Nothing = not anything. Só uma negativa por frase."],
+  ["medium","indef","Everybody ___ tired, but nobody ___ to stop.","was / wanted|were / wanted|was / didn't want|were / didn't wanted","Everybody pede singular. Nobody já é negativo."],
+  ["medium","adj","The class was so ___ that everybody was ___.","boring / bored|bored / boring|boring / boring|bored / bored","A aula causa o tédio (-ing). As pessoas sentem (-ed)."],
+  ["medium","adj","Choose the correct order.","a beautiful old Italian car|an Italian old beautiful car|an old Italian beautiful car|a beautiful Italian old car","Opinião, idade, origem e, por fim, o substantivo."],
+  ["medium","comp","The more you practice, ___ you get.","the better|better|the best|the more good","The more..., the better: quanto mais, melhor."],
+  ["medium","comp","No student in the class is as tall as Leo. So Leo is","the tallest student in the class.|taller student in the class.|the taller of all students.|the most tall student in the class.","Ninguém é tão alto quanto ele: superlativo de adjetivo curto."],
+  ["medium","adv","He speaks English ___, but he writes it ___.","fluently / badly|fluent / bad|fluently / bad|fluent / badly","Os dois dizem como ele faz a ação: advérbios."],
+  ["medium","adv","Choose the correct sentence.","They are usually at home on Sundays.|They usually are being at home on Sundays.|Usually they at home are on Sundays.|They are at usually home on Sundays.","A frequência vem depois do verbo to be."],
+  ["medium","past","“___ to the meeting?” “No, he was sick.”","Did he come|Did he came|Was he come|Does he came","Did + verbo na forma normal."],
+  ["medium","pastc","While I ___ dinner, somebody ___ at the door.","was making / knocked|made / was knocking|was making / was knocked|make / knocked","A ação longa fica no Past Continuous; a que interrompe, no Simple Past."],
+  ["medium","fut","“It's cold in here.” “You're right. I ___ the window.”","will close|am closing to|going to close|closed","Decisão tomada na hora: will."],
+  ["medium","tag","Nobody called me yesterday, ___?","did they|didn't they|did nobody|didn't he","Nobody é negativo: tag afirmativa, com they."],
+  ["medium","tag","She has a new car, ___? And she has already sold the old one, ___?","doesn't she / hasn't she|hasn't she / doesn't she|has she / has she|isn't she / hasn't she","Has como “tem” usa doesn't. Has como auxiliar usa hasn't."],
+  ["medium","modal","“You mustn't park here” means that","parking here is prohibited.|you don't need to park here.|you can park here if you want.|you should park here.","Mustn't indica proibição."],
+  ["medium","modal","The past of “I must go” is","I had to go.|I musted go.|I must went.|I must to go.","Must não tem passado: usa-se had to."],
+  ["medium","prep","He was born ___ 2001, ___ a Sunday, ___ noon.","in / on / at|on / in / at|in / at / on|at / on / in","Ano: in. Dia: on. Hora: at."],
+  ["medium","prep","She is interested ___ music and good ___ singing.","in / at|on / in|at / in|for / on","São combinações fixas: interested in, good at."],
+  /* ---------- Difícil ---------- */
+  ["hard","rel","The woman ___ son won the prize is the teacher ___ I told you about.","whose / that|who / whose|whose / which|whom / who's","Posse: whose. Pessoa como objeto: that."],
+  ["hard","rel","In which sentence can the relative pronoun be omitted?","The film that we saw was long.|The man who called was angry.|The dog that bit me ran away.|The girl who lives here is French.","Depois de “that” vem outro sujeito (we), então o pronome é objeto."],
+  ["hard","perf","She ___ in this company since she ___ school.","has worked / left|worked / has left|has worked / has left|works / left","Since pede Present Perfect, e o ponto de partida fica no Simple Past."],
+  ["hard","perf","“Tom has gone to Chile” means that Tom","is not here now.|came back from Chile.|will go to Chile.|has never been to Chile.","Gone = foi e ainda não voltou."],
+  ["hard","pperf","I didn't watch the film because I ___ it before.","had seen|have seen|saw it|would see","Ver o filme aconteceu antes de outra ação no passado: had seen."],
+  ["hard","pperf","By the time you arrive, we ___ dinner.","will have finished|will finished|have finished|had finished","Já concluído até certo ponto do futuro: will have + 3ª forma."],
+  ["hard","ger","He stopped ___ because it was bad for him.","smoking|to smoke|smoke|smoked","Stop + -ing = parar de. Stop to smoke = parar para fumar."],
+  ["hard","ger","I'm looking forward to ___ you.","seeing|see|saw|seen","Aqui o “to” é preposição, então pede -ing."],
+  ["hard","ger","Remember ___ the door when you leave.","to lock|locking|lock to|locked","Lembrar de fazer algo que ainda vai acontecer: remember to."],
+  ["hard","pmod","The ground is wet. It ___ last night.","must have rained|should have rained|must rain|can't have rained","Quase certeza sobre o passado: must have + 3ª forma."],
+  ["hard","pmod","“You should have told me” means that you","didn't tell me.|told me.|will tell me.|must tell me now.","Era o certo, mas não foi feito."],
+  ["hard","if","If I ___ about the test, I ___ harder last night.","had known / would have studied|knew / would study|have known / will have studied|had known / would study","Passado que não muda: had + 3ª forma, would have + 3ª forma."],
+  ["hard","if","“You can go out as long as you finish your homework” means that","you can go out if you finish your homework.|you can go out before your homework.|you can't go out.|your homework is long.","As long as = desde que, com a condição de."],
+  ["hard","if","If he had taken the map, he ___ lost now.","wouldn't be|wouldn't have been|won't be|isn't","Mista: condição no passado, resultado agora (now)."],
+  ["hard","pass","The passive voice of “They are repairing the road” is","The road is being repaired.|The road is repaired.|The road is repairing.|The road has been repaired.","Present Continuous na passiva: is being + 3ª forma."],
+  ["hard","pass","The active voice of “The song was written by Ana” is","Ana wrote the song.|Ana writes the song.|Ana has written the song.|Ana was writing the song.","Was written é Simple Past: wrote."],
+  ["hard","pass","This bill must ___ by Friday.","be paid|paid|to be paid|been paid","Modal + be + 3ª forma."]
+];
+
+
+/* =========================================================
+   MODO PROVA — tela (textos e questões em src/prova-data.js)
+   10 questões: 1 texto com 4 perguntas de interpretação + 6 de gramática. Sem correção no meio; o gabarito
+   comentado vem no fim. Vence com 8 (80%). Questões inéditas saem primeiro.
+   S.prova = {q:{id:1|0 na última vez}, first:{nível:[respondidas, certas na 1ª vez]}}: só a 1ª vez mede de verdade,
+   porque depois dá para acertar de memória. Tema errado aqui volta na Missão Sargento.
+   ========================================================= */
+const PV_NEED = 8, PV_GRAM_N = 6, PV_GOAL = 80;
+const PV_Q = {};                                             // id -> {q, opts, why, text?, theme?}
+PV_TEXTS.forEach(t=>t.q.forEach(([q,o,why],i)=>PV_Q[`${t.id}:${i}`]={q, opts:o.split("|"), why, text:t}));
+GAME_LEVELS.forEach(({id})=>PV_GRAM.filter(g=>g[0]===id).forEach(([,theme,q,o,why],i)=>PV_Q[`g-${id}:${i}`]={q, opts:o.split("|"), why, theme}));
+const pvSeen = id => id in (S.prova.q||{});
+const pvFirst = lv => (S.prova.first||{})[lv] || [0,0];
+const pvRate = lv => { const [n,ok]=pvFirst(lv); return n?Math.round(ok/n*100):0; };
+function pvPick(lv){
+  const texts=shuffle(PV_TEXTS.filter(t=>t.lv===lv)), left=t=>t.q.filter((_,i)=>!pvSeen(`${t.id}:${i}`)).length;
+  const fresh=texts.filter(left), t=fresh[0] || texts.find(x=>x.id!==S.prova.lastText) || texts[0];
+  const pool=shuffle(Object.keys(PV_Q).filter(id=>id.startsWith(`g-${lv}:`))).sort((a,b)=>pvSeen(a)-pvSeen(b));
+  const out=[], th=new Set();
+  pool.forEach(id=>{ if(out.length<PV_GRAM_N && !th.has(PV_Q[id].theme)){ th.add(PV_Q[id].theme); out.push(id); } });     // um tema por questão
+  return t.q.map((_,i)=>`${t.id}:${i}`).concat(shuffle(out));
+}
+function startProva(lv){
+  const picks=pvPick(lv);
+  G={game:"prova", lv, picks, ord:picks.map(()=>shuffle([0,1,2,3])), ans:picks.map(()=>null), k:0, ok:0, n:0, on:false};
+  provaIntro();
+}
+const pvMeter = lv => { const [n,ok]=pvFirst(lv); return `<div class="rank"><span class="re">🎯</span><div><small>Acertos em questões inéditas</small><b>${n?`${ok} de ${n} (${pvRate(lv)}%)`:"Ainda sem dados"}</b>
+    <div class="pbar" style="margin-top:6px"><i style="width:${pvRate(lv)}%"></i></div><small>Meta: ${PV_GOAL}%. Questão repetida não entra nesta conta.</small></div></div>`; };
+function provaIntro(){
+  const lv=GAME_LEVELS.find(x=>x.id===G.lv);
+  app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:0%"></i></div><div class="qcount">0/${G.picks.length}</div></div>
+    <div class="end" style="padding-top:8px">${mbox("thinking")}<h2>Modo Prova</h2><div class="sub">${lv.name} · 1 texto e ${G.picks.length} questões · acerte ${PV_NEED} para passar</div>
+      <div class="bubble">Take your time. Read everything twice!<small>Sem pressa. Leia tudo duas vezes!</small></div>
+      ${pvMeter(G.lv)}
+      <div class="tip" style="text-align:left;margin-top:14px">💡 Como na prova, não há tradução nem correção no meio. Dá para voltar e trocar a resposta. O gabarito comentado aparece no fim.</div>
+    </div><div class="foot"><button class="btn" id="go">Começar a prova</button></div></div>`;
+  document.getElementById("quit").onclick=quitGame; keepMatch("G");
+  document.getElementById("go").onclick=()=>{ sfx.tap(); G.on=true; provaQ(); };
+  window.scrollTo(0,0);
+}
+function provaQ(){
+  const id=G.picks[G.k], x=PV_Q[id], N=G.picks.length, last=G.k===N-1;
+  app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${G.k/N*100}%"></i></div><div class="qcount">${G.k+1}/${N}</div></div>
+    <div class="q pv">${x.text?`<details class="ptext" open><summary>📄 ${esc(x.text.t)}</summary>${x.text.x.map(p=>`<p>${esc(p)}</p>`).join("")}</details>`:""}
+      <div class="type">Questão ${G.k+1} · ${x.text?"Interpretação":"Gramática"}</div><h3>${esc(x.q)}</h3>
+      <div class="opts">${G.ord[G.k].map((o,i)=>`<button class="opt ${G.ans[G.k]===o?"sel":""}" data-o="${o}"><b>${"abcd"[i]})</b> ${esc(x.opts[o])}</button>`).join("")}</div></div>
+    <div class="foot"><div class="grow-row">${G.k?`<button class="btn ghost" id="prev">Anterior</button>`:""}<button class="btn" id="next" ${G.ans[G.k]===null?"disabled":""}>${last?"Entregar":"Próxima"}</button></div></div></div>`;
+  document.getElementById("quit").onclick=quitGame; keepMatch("G");
+  const opts=[...app.querySelectorAll(".opt")], next=document.getElementById("next");
+  opts.forEach(b=>b.onclick=()=>{ G.ans[G.k]=+b.dataset.o; opts.forEach(o=>o.classList.toggle("sel",o===b)); next.disabled=false; sfx.tap(); keepMatch("G"); });
+  if(G.k) document.getElementById("prev").onclick=()=>{ sfx.tap(); G.k--; provaQ(); };
+  next.onclick=()=>{ sfx.tap(); if(last) return finishProva(); G.k++; provaQ(); };
+  window.scrollTo(0,0);
+}
+function finishProva(){
+  const lv=G.lv, res=G.picks.map((id,k)=>G.ans[k]===0), back=[]; let newN=0, newOk=0;
+  S.prova.q=S.prova.q||{}; S.prova.first=S.prova.first||{};
+  G.picks.forEach((id,k)=>{ const ok=res[k], x=PV_Q[id];
+    if(!pvSeen(id)){ newN++; if(ok) newOk++; }
+    S.prova.q[id]=ok?1:0; if(x.text) S.prova.lastText=x.text.id;
+    if(x.theme && !ok){ msFlag(x.theme); back.push(MS_BY[x.theme].t); } });
+  const f=pvFirst(lv); S.prova.first[lv]=[f[0]+newN, f[1]+newOk];
+  G.n=res.length; G.ok=res.filter(Boolean).length;
+  const cnt=t=>{ const r=G.picks.map((id,k)=>[!!PV_Q[id].text===t,res[k]]).filter(x=>x[0]); return `${r.filter(x=>x[1]).length}/${r.length}`; };
+  const stats=`<div class="cards3" style="margin-top:14px"><div class="card"><b>✅ ${G.ok}/${G.n}</b><span>Nota</span></div><div class="card"><b>📄 ${cnt(true)}</b><span>Texto</span></div><div class="card"><b>✏️ ${cnt(false)}</b><span>Gramática</span></div></div>
+    ${pvMeter(lv)}${back.length?`<div class="newach"><b>🎖️ Voltam na Missão Sargento</b>${esc([...new Set(back)].join(", "))}</div>`:""}`;
+  const row=(id,k)=>{ const x=PV_Q[id], ok=res[k]; return `<div><b>${ok?"✅":"❌"} ${k+1}. ${esc(x.q)}</b>${ok?"":`<small>Sua resposta: ${esc(x.opts[G.ans[k]])}</small>`}<small style="color:var(--ok)">Certa: ${esc(x.opts[0])}</small><small>💡 ${esc(x.why)}</small></div>`; };
+  const txt=PV_Q[G.picks[0]].text;
+  const extra=`<div class="review-m"><small>Gabarito comentado</small>${txt?`<details class="ptext"><summary>📄 Reler: ${esc(txt.t)}</summary>${txt.x.map(p=>`<p>${esc(p)}</p>`).join("")}</details>`:""}${G.picks.map(row).join("")}</div>`;
+  gameEnd(G.ok>=PV_NEED, G.ok>=PV_NEED?"Aprovado!":"Prova entregue!", stats, extra);
 }
 
 
