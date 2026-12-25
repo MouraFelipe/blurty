@@ -3,6 +3,7 @@
    1) Letter Grid: grade de letras; use as letras em qualquer ordem para formar palavras em inglês que existem.
       Se o jogador travar (2 erros seguidos, 25 s sem achar palavra ou toque na dica), as letras que não continuam nenhuma palavra ficam apagadas.
    2) Treino com o mascote: o mascote fala uma palavra e você monta uma frase real com ela.
+   3) English Sudoku (src/sudoku.js) e 4) Missão Sargento, gramática de concurso militar (src/missao.js).
    Cada um tem Fácil, Médio e Difícil. Começa no Fácil; 3 vitórias abrem o próximo nível.
    Progresso em S.games = {grid:{easy, medium, hard}, sentence:{...}} (vitórias por nível).
    ========================================================= */
@@ -12,9 +13,10 @@ const GAME_XP = {easy:15, medium:25, hard:40};
 const GAMES = {
   grid: {e:"🔤", t:"Letter Grid", pt:"Grade de letras", d:"Use as letras em qualquer ordem e forme palavras em inglês. Se travar, o mascote te ajuda."},
   sentence: {e:"🗨️", t:"Treino com o mascote", pt:"Monte a frase", d:"Seu mascote fala uma palavra e você monta uma frase de verdade com ela."},
-  sudoku: {e:"🧩", t:"English Sudoku", pt:"Sudoku de letras", d:"Sudoku 9×9 com letras no lugar dos números. Cada quadro 3×3 esconde palavras de 3 letras em inglês."}
+  sudoku: {e:"🧩", t:"English Sudoku", pt:"Sudoku de letras", d:"Sudoku 9×9 com letras no lugar dos números. Cada quadro 3×3 esconde palavras de 3 letras em inglês."},
+  missao: {e:"🎖️", t:"Missão Sargento", pt:"Gramática de concurso militar", d:"Leve seu mascote até a bandeira! Complete frases, cace erros e suba de patente. Os temas em que você erra voltam mais vezes."}
 };
-const GAME_START = id => ({grid:startGrid, sentence:startSentence, sudoku:startSudoku})[id];
+const GAME_START = id => ({grid:startGrid, sentence:startSentence, sudoku:startSudoku, missao:startMissao})[id];
 /* Letter Grid: tamanho da grade, palavras para vencer, tamanho mínimo e letras escondidas (cada palavra certa revela uma) */
 const GRID_CFG = {easy:{n:3, target:5, min:3, hide:1}, medium:{n:4, target:10, min:3, hide:3}, hard:{n:5, target:12, min:4, hide:5}};
 /* Treino: quantas frases por rodada, acertos para vencer, tamanho das frases, peças falsas e se mostra a tradução antes */
@@ -37,7 +39,7 @@ function gamesScreen(){
     <div class="hello">${mbox("welcome")}<div class="bubble left">${esc(l[0])}<small>${esc(l[1])}</small></div></div>
     ${resumeHTML("G")}
     <div class="ghead"><h2>🎮 Minijogos</h2><span>Comece no Fácil. Vença ${WINS_TO_UNLOCK} partidas para abrir o próximo nível.</span></div>
-    ${card("grid")}${card("sentence")}${card("sudoku")}
+    ${card("grid")}${card("sentence")}${card("sudoku")}${CUR.id==="en"?card("missao"):""}
   </div>${nav()}`;
   bindNav(); bindResume();
   app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const id=b.dataset.g, i=+b.dataset.lv;
