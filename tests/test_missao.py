@@ -17,7 +17,7 @@ def answer(p, ok=True):
 def play(p, lv=0, wrong=0):
     calm(p)
     p.click("#back") if p.query_selector("#back") else p.click('[data-tab="games"]')
-    p.wait_for_selector(".gcard"); calm(p); p.wait_for_timeout(250); p.click(f'[data-g="missao"][data-lv="{lv}"]'); p.wait_for_selector("#go"); p.click("#go")
+    p.wait_for_selector(".gcard"); calm(p); p.wait_for_timeout(250); p.click(f'[data-g="missao"][data-lv="{lv}"]'); p.wait_for_selector("#go"); assert p.evaluate("scrollY") == 0; p.click("#go")
     for k in range(8): answer(p, k >= wrong); p.click("#check")
     p.wait_for_selector("#again")
 try:

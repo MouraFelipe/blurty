@@ -10183,6 +10183,7 @@ function missaoIntro(){
     </div><div class="foot"><button class="btn" id="go">Começar a missão</button></div></div>`;
   document.getElementById("quit").onclick=quitGame; keepMatch("G");
   document.getElementById("go").onclick=()=>{ sfx.tap(); missaoQ(); };
+  window.scrollTo(0,0);
 }
 /* trilha: uma casa por questão; o mascote anda até a bandeira */
 const trailHTML = (mood) => { const N=G.picks.length;
