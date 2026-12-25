@@ -38,13 +38,14 @@ function dropMatch(kind){ const d=readMatches(); delete d[kind]; writeMatches(d)
 function endMatch(kind){ if(LIVE!==kind) return; LIVE=null; dropMatch(kind); }
 
 const GAME_STATE = {grid:["letters","words","found","path","hints","ok","n","miss","assist","msg","mood","meanW"],
-  sentence:["picks","k","ok","n","res"], sudoku:["P","g","sel","hints","ok","n","msg","mood","meanW"]};
+  sentence:["picks","k","ok","n","res"], sudoku:["P","g","sel","hints","ok","n","msg","mood","meanW"], missao:["picks","k","ok","n","res","news"]};
 function packGame(){ const o={game:G.game, lv:G.lv, course:CUR.id}; GAME_STATE[G.game].forEach(k=>o[k]=G[k]);
   if(G.hidden) o.hidden=[...G.hidden]; if(G.got) o.got=[...G.got]; return o; }
 function resumeGame(d){
   LIVE="G"; G={...d};
   if(d.game==="grid"){ G.cfg=GRID_CFG[d.lv]; G.hidden=new Set(d.hidden); gridScreen(); }
   else if(d.game==="sudoku"){ G.got=new Set(d.got); sudokuScreen(); }
+  else if(d.game==="missao"){ G.k=G.n; G.n?missaoQ():missaoIntro(); }                                  // questão já respondida não volta
   else { G.cfg=SENT_CFG[d.lv]; G.pool=sentencePool(); G.k=G.n; G.n?sentenceQ():sentenceIntro(); }   // frase já respondida não volta
 }
 /* exercício já respondido não volta: o acerto e o XP dele já contaram */
@@ -65,7 +66,7 @@ function matchCard(kind){
   try{
     if(kind==="G"){ const g=GAMES[d.game], lv=GAME_LEVELS.find(x=>x.id===d.lv);
       const s=d.game==="grid" ? `${d.found.length} de ${GRID_CFG[d.lv].target} palavras`
-        : d.game==="sudoku" ? `${d.g.filter(Boolean).length-d.P.clues} de ${81-d.P.clues} letras` : `frase ${Math.min(d.n+1,d.picks.length)} de ${d.picks.length}`;
+        : d.game==="sudoku" ? `${d.g.filter(Boolean).length-d.P.clues} de ${81-d.P.clues} letras` : d.game==="missao" ? `questão ${Math.min(d.n+1,d.picks.length)} de ${d.picks.length}` : `frase ${Math.min(d.n+1,d.picks.length)} de ${d.picks.length}`;
       return {d, t:`${g.e} ${g.t} · ${lv.name}`, s}; }
     if(!d.left.every(([id])=>QUESTIONS[id])) return null;
     const t=d.mode==="phase" ? `${PHASES[d.id].p.emoji} ${PHASES[d.id].p.title}` : d.mode==="mastery" ? `🎓 Teste de domínio · ${MAIN.find(b=>b.id===d.id).title}`

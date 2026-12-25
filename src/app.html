@@ -261,6 +261,18 @@
   .mcloud{display:flex;align-items:center;gap:8px;margin:4px 0 10px;text-align:left;animation:in .25s ease}.mcloud .mbox{width:56px;height:56px}.mcloud .bubble{flex:1}.mcloud .bubble b{font-size:18px}
   .gl.hid{background:var(--tint);color:var(--muted);border-style:dashed}
   .gl.reveal{animation:pop .5s ease}
+  /* Missão Sargento */
+  .trail{position:relative;display:flex;align-items:flex-end;gap:4px;height:58px;margin:2px 0 12px;padding-right:26px}
+  .trail i{flex:1;height:8px;border-radius:99px;background:var(--line2)}.trail i.ok{background:var(--ok)}.trail i.no{background:var(--no);opacity:.55}
+  .trail .flag{position:absolute;right:0;bottom:0;font-size:22px;line-height:1}
+  .trail .mbox{position:absolute;bottom:9px;width:46px;height:46px;transform:translateX(-50%);transition:left .5s ease}
+  .hunt{justify-content:flex-start;margin-bottom:14px}.hunt .w.sel{border-color:var(--accent);background:var(--soft)}.hunt .w.good{border-color:var(--ok);background:var(--ok-l)}.hunt .w.bad{border-color:var(--no);background:var(--no-l)}
+  .rank{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:14px;text-align:left}
+  .rank .re{font-size:32px}.rank>div{flex:1;min-width:0}.rank b{display:block}.rank small{color:var(--muted);font-weight:700}
+  .themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
+  .themes span{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--muted)}.themes .on{border-color:var(--ok);background:var(--ok-l);color:var(--ink)}
+  .review-m{text-align:left;margin-top:14px;display:grid;gap:8px}.review-m>small{color:var(--muted);font-weight:800;text-align:center}
+  .review-m div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}.review-m div small{display:block;color:var(--muted);font-weight:700;margin-top:2px}
   /* English Sudoku */
   .sdk-count{text-align:center;font-weight:800;color:var(--muted);margin:0 0 8px}.sdk-count b{color:var(--ink)}
   .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,396px);margin:0 auto 12px;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
@@ -526,7 +538,7 @@ const myReview = ()=>Object.keys(S.review).filter(id=>QUESTIONS[id] && QUESTIONS
 const KEY = "blurty-v2";
 const fresh = ()=>({profile:{mascot:null, skin:null, accessories:[]}, phases:{}, xp:0, streak:0, best:0, last:null,
                      days:{}, history:[], review:{}, achieved:{}, stats:{answered:0, correct:0, cleared:0}, challenges:{}, items:[], tipN:0,
-                     course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}, games:{grid:{}, sentence:{}, sudoku:{}}});
+                     course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}, games:{grid:{}, sentence:{}, sudoku:{}, missao:{}}, missao:{}});
 let S = fresh(), storageOK = true;
 try{ const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); }catch(e){ storageOK = false; }
 S.stats = Object.assign({answered:0, correct:0, cleared:0}, S.stats);
@@ -543,7 +555,8 @@ if (!S.tipBy || typeof S.tipBy!=="object") S.tipBy = {en:S.tipN||0};
 setCourse(S.course);
 if (!S.mastery || typeof S.mastery!=="object") S.mastery = {};
 if (!S.games || typeof S.games!=="object") S.games = {};
-["grid","sentence","sudoku"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
+if (!S.missao || typeof S.missao!=="object") S.missao = {};
+["grid","sentence","sudoku","missao"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
 /* desbloqueio por dia: guarda o dia em que cada bloco foi concluído. Blocos já concluídos antes desta regra contam como de outro dia (nada fica travado para quem já jogava) */
 if (!S.blockAt || typeof S.blockAt!=="object") S.blockAt = {};
 Object.values(COURSES).forEach(co=>co.blocks.forEach(b=>{ if(!S.blockAt[b.id] && b.phases.every(p=>S.phases[p.id] && S.phases[p.id].stars)) S.blockAt[b.id]="0000-00-00"; }));
@@ -742,7 +755,7 @@ const ACH = [
   {id:"poly",   e:"🌍", t:"Poliglota",           d:"Conclua fases em 2 idiomas",  ok:()=>Object.values(COURSES).filter(co=>co.blocks.some(b=>b.phases.some(p=>done(p.id)))).length>=2},
   {id:"gift",   e:"🎁", t:"Presente aberto",     d:"Vença um desafio surpresa",   ok:()=>Object.values(S.challenges).some(x=>x && x.won)},
   {id:"games",  e:"🎮", t:"Hora do jogo",        d:"Vença um minijogo",           ok:()=>Object.values(S.games).some(g=>Object.values(g).some(n=>n>0))},
-  {id:"gamepro",e:"💎", t:"Mestre dos jogos",    d:"Abra o Difícil em todos os minijogos", ok:()=>Object.keys(GAMES).every(g=>levelOpen(g,2))},
+  {id:"gamepro",e:"💎", t:"Mestre dos jogos",    d:"Abra o Difícil em todos os minijogos", ok:()=>["grid","sentence","sudoku"].every(g=>levelOpen(g,2))},
   {id:"master", e:"🎓", t:"Domínio",             d:"Passe em um teste de domínio", ok:()=>masteredCount()>=1},
   {id:"ten",    e:"✍️", t:"10 exercícios",       d:"Responda 10 exercícios",       ok:()=>S.stats.answered>=10},
   {id:"st3",    e:"🔥", t:"3 dias seguidos",     d:"Estude 3 dias em sequência",   ok:()=>(S.best||0)>=3},
@@ -1332,6 +1345,10 @@ function finishReview(){
 /*SUDOKU_CORE*/
 
 /*SUDOKU*/
+
+/*MISSAO_DATA*/
+
+/*MISSAO*/
 
 render();
 </script>
