@@ -20,9 +20,9 @@ O projeto também está preparado para virar app Android com Capacitor (`com.blu
 ## Como funciona
 - **Idiomas:** 🇺🇸 Inglês e 🇩🇪 Alemão (🇯🇵 Japonês e 🇮🇹 Italiano em breve). No primeiro acesso você escolhe o idioma; depois troca pela bandeira no topo ou no Perfil. Dá para estudar mais de um: o progresso de cada idioma fica salvo, o XP de todos soma no total e fica separado por idioma (`S.xpBy`, pronto para o ranking). Quem já jogava continua no inglês, com tudo como estava.
 - **Mascote:** no primeiro acesso você escolhe um companheiro (Dino, Lumi, Foxy, Miko, Bloop ou Roki), cada um com desenho e personalidade próprios. Ele define as cores do app e reage às suas respostas. A cada 5 exercícios há uma pausa que alterna entre incentivo do mascote e uma **dica para evoluir no inglês** (ler em voz alta, ouvir e repetir, pensar em inglês, legenda em inglês etc., lista `TIPS` em `src/app.html`). Dá para trocar no Perfil sem perder nada.
-- **Blocos e fases:** cada bloco tem 5 fases; cada fase tem um objetivo, um cartão "Aprenda" e 3 exercícios.
+- **Blocos e fases:** cada bloco tem 5 fases; cada fase tem um objetivo, um cartão "Aprenda" e 3 exercícios (4 a partir do Bloco 8).
 - **Exercícios:** tradução, completar frase, responder numa conversa, montar frase, situação, encontrar o erro, interpretar diálogo, associar e construir resposta.
-- **Desafios surpresa:** ao lado do caminho do mapa, como um extra, aparece um 🎁 depois das fases 2 e 4 de cada bloco. Ele é opcional e só mostra o conteúdo ao abrir: uma expressão secreta, 3 exercícios novos sobre ela e 1 revanche de algo que você já errou (se houver). Errando no máximo 1, você ganha um prêmio para o mascote (óculos escuros, coroa, boné, flor, chapéu de chef ou o visual dourado, que deixa o mascote todo dourado) e +50 XP. Os itens ficam no Perfil, em "Personalize o seu mascote". Não vencer também vale: a expressão secreta já foi aprendida e a tentativa dá XP.
+- **Desafios surpresa:** ao lado do caminho do mapa, como um extra, aparece um 🎁 depois das fases 2 e 4 de cada bloco (nos Blocos 8 a 12, só depois da fase 4). Ele é opcional e só mostra o conteúdo ao abrir: uma expressão secreta, 3 exercícios novos sobre ela e 1 revanche de algo que você já errou (se houver). Errando no máximo 1, você ganha um prêmio para o mascote (óculos escuros, coroa, boné, flor, chapéu de chef ou o visual dourado, que deixa o mascote todo dourado) e +50 XP. Os itens ficam no Perfil, em "Personalize o seu mascote". Não vencer também vale: a expressão secreta já foi aprendida e a tentativa dá XP.
 - **Teste de domínio e nível:** quando todas as fases de um bloco são concluídas, aparece no fim do bloco o 🎓 Teste de domínio: 10 exercícios do bloco inteiro (2 de cada fase), misturados e sem o cartão "Aprenda". Com 80% de acertos o bloco fica dominado (🏅) e o jogador sobe de nível. O nível só sobe com bloco dominado, não com XP. O teste não trava o próximo bloco.
 - **Um bloco novo por dia (🌙):** o próximo bloco só abre no dia seguinte ao que o anterior foi concluído (ex.: terminou o Bloco 1 hoje, o Bloco 2 abre amanhã). Assim o jogador volta todo dia em vez de fazer tudo de uma vez. No mesmo dia ainda dá para fazer o teste de domínio, os desafios e a revisão. Quem já tinha blocos concluídos não perde nada (o dia de conclusão fica em `S.blockAt`).
 - **Minijogos (🎮 aba Jogos):** quatro jogos com Fácil, Médio e Difícil. Começa no Fácil e cada nível abre com 3 vitórias no anterior. Vencer dá XP (15/25/40) e conta para a sequência de dias.
@@ -43,10 +43,16 @@ O projeto também está preparado para virar app Android com Capacitor (`com.blu
 - Bloco 5 — Feeling Unwell (intermediário): sintomas, farmácia, médico e emergências. **Libera em 30/11/2026.** Desafios: "Under the weather" (faixa esportiva) e "Take it easy!" (presilha de estrela).
 - Bloco 6 — At Work (intermediário): profissão, reuniões, telefone e mensagens de trabalho. **Libera em 01/12/2026.** Desafios: "Let's touch base!" (fones de ouvido) e "Piece of cake!" (óculos redondos).
 - Bloco 7 — Real Opinions (intermediário): opinar, concordar e discordar, recomendar e contar histórias. **Libera em 02/12/2026.** Desafios: "You can say that again!" (boina) e "Long story short" (visual prateado).
+- Bloco 8 — Life Stories (intermediário · B1): experiências, há quanto tempo, hábitos do passado e montar a cena de uma história. Desafio: "Time flies!" (chapéu de cowboy).
+- Bloco 9 — Plans and Chances (intermediário · B1): convidar, remarcar, condições reais e probabilidade. Desafio: "Play it by ear" (chapéu de mago).
+- Bloco 10 — What If? (intermediário · B1+): conselhos, situações imaginárias, desejos e solução de problemas. Desafio: "Sleep on it" (óculos de coração).
+- Bloco 11 — Did You Hear? (independente · B2): notícias na voz passiva, repassar o que alguém disse, suposições e checar informação. Desafio: "With a grain of salt" (chapéu de detetive).
+- Bloco 12 — Make Your Case (independente · B2): pesar os dois lados, o que poderia ter sido diferente, negociar e apresentar. Desafio: "Agree to disagree" (capelo de formatura).
+- Os Blocos 8 a 12 têm 5 fases e 20 exercícios cada, sem data em `RELEASE`: vale só a regra de um bloco por dia.
 - 🇩🇪 Alemão · Bloco 1 — Erste Gespräche (iniciante): cumprimentos, apresentações, perguntas, expressões do dia a dia e uma conversa. 5 fases, 15 exercícios. Desafios: "Na, alles klar?" (prêmio: chapéu tirolês) e "Macht nichts!" (prêmio: gorro de lã). No alemão o mascote fala em alemão e a voz é em alemão.
 
 ## Editar
-- Conteúdo: `src/block1.js` a `src/block7.js` (novos blocos seguem o mesmo formato e entram em `MAIN`, em `src/app.html`, e em `src/build.py`)
+- Conteúdo: `src/block1.js` a `src/block12.js` (novos blocos seguem o mesmo formato e entram em `MAIN`, em `src/app.html`, e em `src/build.py`)
 - Alemão: `src/de-block1.js` (bloco) e `src/de-course.js` (dicas, falas do mascote e desafios). Idiomas ficam em `COURSES`, em `src/app.html`
 - Desafios surpresa e prêmios: `src/challenges.js`
 - Mascotes, cores e mensagens: `src/mascots.js`
@@ -61,4 +67,5 @@ O projeto também está preparado para virar app Android com Capacitor (`com.blu
 - Missão Sargento (questões, domínio, patente e retomada): `python tests/test_missao.py`
 - Blocos 4 a 7 e liberação por data (joga o Bloco 4 e avança o relógio até 02/12): `python tests/test_novos_blocos.py`
 - Partida guardada e tela sem piscar: `python tests/test_partida.py`
+- Blocos 8 a 12 (joga todas as fases, desafios, prêmios, trava diária e largura de 360 px): `python tests/test_blocos_8_a_12.py`
 - Teste do alemão (troca de idioma, Bloco 1, desafios, XP por idioma e primeiro acesso): `python tests/test_alemao.py`
