@@ -193,6 +193,13 @@
   .next small{display:block;font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
   .next b{font-size:19px;font-family:"Baloo 2";line-height:1.1}
   .next .g{font-size:14px;opacity:.92;display:block;margin-top:2px}
+  .resume{margin:14px 16px 0;display:flex;background:var(--card);border:2px solid var(--accent);border-bottom-width:5px;border-radius:18px;overflow:hidden}
+  .resume .rgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 0 11px 12px;text-align:left}
+  .resume .ic{font-size:20px;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+  .resume small{display:block;font-weight:900;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .resume b{display:block;font-size:18px;font-family:"Baloo 2";line-height:1.15}
+  .resume .g{font-size:14px;color:var(--muted)}
+  .resume .rx{flex:none;width:48px;font-size:17px;color:var(--muted)}
   .revbtn{margin:12px 16px 0;display:flex;gap:12px;align-items:center;width:calc(100% - 32px);text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:12px 14px}
   .revbtn .n{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px}
   .revbtn b{display:block}.revbtn span{font-size:13px;color:var(--muted)}
@@ -2744,12 +2751,12 @@ function checkAch(){ const out=[]; ACH.forEach(a=>{ if(!S.achieved[a.id]&&a.ok()
 /* ================== escolha de mascote ================== */
 function pickScreen(mode){ // mode: "first" | "change"
   let sel = mode==="change" ? M() : null;
-  const ids = Object.keys(MASCOTS);
+  const ids = Object.keys(MASCOTS), me = {};
   function draw(){
     applyTheme(sel);
     const m = sel && MASCOTS[sel];
     const line = sel ? mascotLine(sel,"welcome") : null;
-    app.innerHTML = `<div class="screen pick">
+    paint(`<div class="screen pick">
       ${mode==="first"?`<div class="brand"><b>Blurty<span>.</span></b><small>Blurty it out!</small><em>Fale sem medo. Errar faz parte.</em></div>`:""}
       <h1>${mode==="first"?"Escolha seu companheiro":"Trocar mascote"}</h1>
       <p class="sub">${mode==="first"?"Ele vai te acompanhar em toda a jornada. Dá para trocar depois no Perfil.":"Seu XP, fases, conquistas e sequência continuam iguais."}</p>
@@ -2761,7 +2768,7 @@ function pickScreen(mode){ // mode: "first" | "change"
       <div class="foot">
         <button class="btn" id="ok" ${sel?"":"disabled"}>${sel?`Escolher ${MASCOTS[sel].name}`:"Escolha um mascote"}</button>
         ${mode==="change"?`<button class="btn ghost" id="cancel" style="margin-top:10px">Cancelar</button>`:""}
-      </div></div>`;
+      </div></div>`, me);
     app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ sel=b.dataset.m; sfx.tap(); draw(); });
     document.getElementById("ok").onclick = ()=>{
       if(!sel) return;
@@ -2812,6 +2819,7 @@ function mapScreen(){
   } else if (nx.type==="challenge"){
     next = `<button class="next" id="next"><span class="ic">🎁</span><span><small>Próxima atividade · ${esc(nx.c.b.title)}</small><b>Desafio surpresa</b><span class="g">Vença e ganhe um item para o seu mascote</span></span></button>`;
   }
+  if (sameAsNext(nx)) next = "";
   const rc = myReview().length;
   const blocks = MAIN.map((b,bi)=>{
     const n=b.phases.filter(p=>done(p.id)).length, offs=[0,56,76,36,-30];
@@ -2828,12 +2836,12 @@ function mapScreen(){
   const soon = CUR.upcoming.map((u,i)=>`<div class="soon"><span class="e">${u.emoji}</span><div><b>Bloco ${MAIN.length+i+1} · ${esc(u.title)}</b><span>${u.level} · ${esc(u.pt)} · em breve</span></div></div>`).join("");
   app.innerHTML = `<div class="screen">${appbar()}
     <div class="hello">${mbox(mood, M(), 'id="mtap" title="Toque em mim"')}<div class="bubble left">${esc(line[0])}<small>${esc(line[1])}</small></div></div>
-    ${next}
+    ${resumeHTML("L","G")}${next}
     ${rc && nx.type!=="review" ? `<button class="revbtn" id="rev"><span class="n">🔁</span><div><b>Revisão</b><span>${rc} item(ns) para reforçar · +8 XP cada</span></div></button>`:""}
     ${blocks}${soon}
     ${storageOK?"":`<p class="empty" style="margin:16px">⚠️ Este navegador não está salvando o progresso (modo anônimo?).</p>`}
   </div>${nav()}`;
-  bindNav();
+  bindNav(); bindResume();
   const nb=document.getElementById("next"); if(nb) nb.onclick=()=>{ sfx.tap(); goNext(nx); };
   const rb=document.getElementById("rev"); if(rb) rb.onclick=()=>{ sfx.tap(); startReview(); };
   document.getElementById("mtap").onclick=()=>{ const l=mascotLine(M(),"happy"); const h=document.querySelector(".hello");
@@ -2931,7 +2939,7 @@ function appBox(){
 function bindApp(){ const b=document.getElementById("install"); if(b) b.onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt=null; const x=document.getElementById("appbox"); if(x){ x.innerHTML=appBox(); bindApp(); } }; }
 function meScreen(){
   const m=MASCOTS[M()], line=mascotLine(M(),"encourage");
-  app.innerHTML = `<div class="screen">${appbar()}<div class="pad"><h1 class="h1">Perfil</h1>
+  paint(`<div class="screen">${appbar()}<div class="pad"><h1 class="h1">Perfil</h1>
     <div class="card" style="text-align:center;padding:18px">
       <div style="width:150px;height:150px;margin:0 auto">${mascotSVG(M(),"welcome",{accessories:S.profile.accessories})}</div>
       <div class="disp" style="font-size:30px;font-weight:800;line-height:1">${m.name}</div>
@@ -2958,7 +2966,7 @@ function meScreen(){
       <p><b>To blurt</b> é soltar as palavras sem pensar demais. No Blurty você se joga, fala sem medo e erra sem medo: errar faz parte de aprender.</p></div>
     <p class="empty" style="margin-top:14px">Trocar de mascote muda só o personagem e as cores. XP, fases, conquistas, histórico e sequência continuam.</p>
     <p class="empty">Seu progresso fica salvo neste aparelho e neste navegador.</p>
-  </div></div>${nav()}`;
+  </div></div>${nav()}`, "me");
   bindNav(); document.getElementById("chg").onclick=()=>{ sfx.tap(); pickScreen("change"); };
   document.getElementById("langs").onclick=()=>{ sfx.tap(); langScreen("change"); };
   bindApp();
@@ -2985,6 +2993,93 @@ function langScreen(mode){ // mode: "first" | "change"
   const c=document.getElementById("cancel"); if(c) c.onclick=()=>{ sfx.tap(); render(); };
   window.scrollTo(0,0);
 }
+
+/* =========================================================
+   PARTIDA EM ANDAMENTO
+   1) paint(): redesenha a tela mexendo só no que mudou. Antes, cada toque refazia a tela inteira e ela
+      piscava, porque a animação de entrada rodava de novo.
+   2) A partida é guardada a cada passo. Se o celular encerrar o app em segundo plano, o mapa e a aba Jogos
+      oferecem "Continuar de onde parou". Sair no ✕ ou terminar apaga a partida guardada.
+   Fica em uma chave à parte, sem mexer no progresso: {G: minijogo, L: fase, revisão, desafio ou teste}.
+   ========================================================= */
+
+/* --------- redesenhar sem piscar --------- */
+const bare = el => el.outerHTML.replace(/\bm\d+_/g,"");      // o desenho do mascote ganha ids novos a cada vez
+function sync(old, now){
+  const a=[...old.childNodes], b=[...now.childNodes];
+  b.forEach((n,i)=>{ const o=a[i];
+    if(!o) return old.appendChild(n);
+    if(o.nodeType!==n.nodeType || o.nodeName!==n.nodeName) return o.replaceWith(n);
+    if(n.nodeType!==1){ if(o.nodeValue!==n.nodeValue) o.nodeValue=n.nodeValue; return; }
+    if(n.nodeName==="svg" || n.classList.contains("mbox")){ if(bare(o)!==bare(n)) o.replaceWith(n); return; }   // mascote igual continua a animação
+    [...o.attributes].forEach(t=>{ if(!n.hasAttribute(t.name)) o.removeAttribute(t.name); });
+    [...n.attributes].forEach(t=>{ if(o.getAttribute(t.name)!==t.value) o.setAttribute(t.name, t.value); });
+    sync(o, n); });
+  a.slice(b.length).forEach(x=>x.remove());
+}
+/* owner diz de quem é a tela (a partida, por exemplo): o mesmo dono só atualiza, dono novo entra com a animação */
+function paint(html, owner){
+  const on=app.firstElementChild;
+  if(!on || on._owner!==owner){ app.innerHTML=html; app.firstElementChild._owner=owner; return; }
+  const t=document.createElement("template"); t.innerHTML=html; sync(app, t.content);
+}
+
+/* --------- guardar e continuar --------- */
+const MATCH_KEY = KEY+"-partida";
+let LIVE = null;                                             // "G" ou "L" enquanto há partida na tela
+const readMatches = ()=>{ try{ return JSON.parse(localStorage.getItem(MATCH_KEY)) || {}; }catch(e){ return {}; } };
+function writeMatches(d){ try{ Object.keys(d).length ? localStorage.setItem(MATCH_KEY, JSON.stringify(d)) : localStorage.removeItem(MATCH_KEY); }catch(e){} }
+function keepMatch(kind){ LIVE=kind; const d=readMatches(); d[kind]=kind==="G"?packGame():packLesson(); writeMatches(d); }
+function dropMatch(kind){ const d=readMatches(); delete d[kind]; writeMatches(d); }
+function endMatch(kind){ if(LIVE!==kind) return; LIVE=null; dropMatch(kind); }
+
+const GAME_STATE = {grid:["letters","words","found","path","hints","ok","n","miss","assist","msg","mood","meanW"],
+  sentence:["picks","k","ok","n","res"], sudoku:["P","g","sel","hints","ok","n","msg","mood","meanW"]};
+function packGame(){ const o={game:G.game, lv:G.lv, course:CUR.id}; GAME_STATE[G.game].forEach(k=>o[k]=G[k]);
+  if(G.hidden) o.hidden=[...G.hidden]; if(G.got) o.got=[...G.got]; return o; }
+function resumeGame(d){
+  LIVE="G"; G={...d};
+  if(d.game==="grid"){ G.cfg=GRID_CFG[d.lv]; G.hidden=new Set(d.hidden); gridScreen(); }
+  else if(d.game==="sudoku"){ G.got=new Set(d.got); sudokuScreen(); }
+  else { G.cfg=SENT_CFG[d.lv]; G.pool=sentencePool(); G.k=G.n; G.n?sentenceQ():sentenceIntro(); }   // frase já respondida não volta
+}
+/* exercício já respondido não volta: o acerto e o XP dele já contaram */
+function packLesson(){
+  const left=L.cur && !L.told ? [L.cur, ...L.queue] : L.queue;
+  return {mode:L.mode, id:L.mode==="phase"?L.p.id:L.mode==="mastery"?L.b.id:L.mode==="challenge"?L.c.id:null, course:CUR.id, started:!!L.cur,
+    left:left.map(q=>[q.qid, q.kind]), total:L.total, need:L.need, revenge:L.revenge, n:L.n, ok:L.ok, mistakes:L.mistakes, xp:L.xp, cleared:L.cleared, row:L.row};
+}
+function resumeLesson(d){
+  LIVE="L"; const x=PHASES[d.id];
+  L={...d, queue:d.left.map(([id,kind])=>({...QUESTIONS[id], kind}))};
+  if(d.mode==="phase"){ L.p=x.p; L.b=x.b; } else if(d.mode==="mastery") L.b=MAIN.find(b=>b.id===d.id); else if(d.mode==="challenge") L.c=CH_BY_ID[d.id];
+  !d.started && d.mode==="phase" ? learnCard() : !d.started && d.mode==="challenge" ? chalCard() : nextQ();
+}
+/* o que aparece no cartão; null se não há partida, se é de outro idioma ou se o conteúdo mudou desde então */
+function matchCard(kind){
+  const d=readMatches()[kind]; if(!d || d.course!==CUR.id) return null;
+  try{
+    if(kind==="G"){ const g=GAMES[d.game], lv=GAME_LEVELS.find(x=>x.id===d.lv);
+      const s=d.game==="grid" ? `${d.found.length} de ${GRID_CFG[d.lv].target} palavras`
+        : d.game==="sudoku" ? `${d.g.filter(Boolean).length-d.P.clues} de ${81-d.P.clues} letras` : `frase ${Math.min(d.n+1,d.picks.length)} de ${d.picks.length}`;
+      return {d, t:`${g.e} ${g.t} · ${lv.name}`, s}; }
+    if(!d.left.every(([id])=>QUESTIONS[id])) return null;
+    const t=d.mode==="phase" ? `${PHASES[d.id].p.emoji} ${PHASES[d.id].p.title}` : d.mode==="mastery" ? `🎓 Teste de domínio · ${MAIN.find(b=>b.id===d.id).title}`
+      : d.mode==="challenge" ? `🎁 Desafio surpresa · ${CH_BY_ID[d.id].b.title}` : "🔁 Revisão";
+    return {d, t, s:d.started ? `exercício ${Math.min(d.n+1,d.total)} de ${d.total}` : "cartão Aprenda"};
+  }catch(e){ return null; }
+}
+function resumeHTML(...kinds){ return kinds.map(k=>{ const c=matchCard(k); return !c ? "" :
+  `<div class="resume"><button class="rgo" data-resume="${k}"><span class="ic">▶️</span><span><small>Continuar de onde parou</small><b>${esc(c.t)}</b><span class="g">${esc(c.s)}</span></span></button><button class="rx" data-drop="${k}" aria-label="Descartar a partida guardada">✕</button></div>`; }).join(""); }
+function bindResume(){
+  app.querySelectorAll("[data-resume]").forEach(b=>b.onclick=()=>{ const k=b.dataset.resume, c=matchCard(k); sfx.tap();
+    try{ k==="G"?resumeGame(c.d):resumeLesson(c.d); window.scrollTo(0,0); }catch(e){ console.warn("[partida]", e); dropMatch(k); LIVE=null; G=null; render(); toast("Não deu para continuar essa partida"); } });
+  app.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{ sfx.tap(); dropMatch(b.dataset.drop); render(); });
+}
+/* a próxima atividade do mapa é a mesma que está guardada: um cartão só */
+function sameAsNext(nx){ const c=matchCard("L"), d=c && c.d;
+  return !!d && d.mode===nx.type && (nx.type==="review" || d.id===(nx.p||nx.b||nx.c||{}).id); }
+
 
 /* ================== sessão ================== */
 let L;
@@ -3059,7 +3154,7 @@ function chalIntro(){
   document.getElementById("map").onclick=quit; window.scrollTo(0,0);
 }
 function chalCard(){
-  const c=L.c;
+  const c=L.c; keepMatch("L");
   app.innerHTML = `<div class="screen">${topBar()}<div class="page">
       <div class="kicker">Desafio surpresa · Expressão secreta</div>
       <h2>🤫 ${esc(c.title)}</h2><div class="ptitle">${esc(c.pt)}</div>
@@ -3070,7 +3165,7 @@ function chalCard(){
   window.scrollTo(0,0);
 }
 function topBar(){ return `<div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${L.n/L.total*100}%"></i></div><div class="qcount">${Math.min(L.n+1,L.total)}/${L.total}</div></div>`; }
-function quit(){ tab="map"; render(); window.scrollTo(0,0); }
+function quit(){ endMatch("L"); tab="map"; render(); window.scrollTo(0,0); }
 
 function readingHTML(blocks){
   return blocks.map(x=>{
@@ -3084,7 +3179,7 @@ function readingHTML(blocks){
   }).join("");
 }
 function learnCard(){
-  const {p,b}=L, i=PHASES[p.id].i;
+  const {p,b}=L, i=PHASES[p.id].i; keepMatch("L");
   app.innerHTML = `<div class="screen">${topBar()}<div class="page">
       <div class="kicker">${esc(b.title)} · Fase ${i+1} de ${b.phases.length}</div>
       <h2>${p.emoji} ${esc(p.title)}</h2><div class="ptitle">${esc(p.pt)}</div>
@@ -3097,8 +3192,8 @@ function learnCard(){
 }
 
 function nextQ(){
-  if (!L.queue.length) return L.mode==="review"?finishReview():L.mode==="challenge"?finishChallenge():L.mode==="mastery"?finishMastery():finishPhase();
-  const q=L.cur=L.queue.shift();
+  if (!L.queue.length){ endMatch("L"); return L.mode==="review"?finishReview():L.mode==="challenge"?finishChallenge():L.mode==="mastery"?finishMastery():finishPhase(); }
+  const q=L.cur=L.queue.shift(); L.told=false; keepMatch("L");
   app.innerHTML = `<div class="screen">${topBar()}<div class="q"><div class="qhead">
       <div class="type">${L.mode==="review"?"Revisão · ":L.mode==="challenge"?"Desafio · ":L.mode==="mastery"?"Teste de domínio · ":""}${esc(q.kind||{choice:"Escolha",build:"Monte a frase",match:"Associe"}[q.type])}</div><div class="qm">${mascotSVG(M(),"thinking")}</div></div>
       ${q.situation?`<div class="sit"><span>📍</span><span>${esc(q.situation)}</span></div>`:""}
@@ -3161,7 +3256,7 @@ function result(ok, correctText){
     const l=mascotLine(M(),"sad");
     fb.innerHTML=`${mbox("encourage")}<div><span class="h">${esc(l[0])}</span><span class="pt">${esc(l[1])}</span>${correctText?`<p>Resposta certa: <b>${esc(correctText)}</b></p>`:""}<p>${q.explain}</p><p style="font-size:13px;color:var(--muted)">Errar faz parte: ela vai para a Revisão para você treinar.</p></div>`;
   }
-  persist();
+  persist(); L.told=true; keepMatch("L");
   document.querySelector(".bar i").style.width=(L.n/L.total*100)+"%";
   const pep = S.stats.answered % PEP_EVERY === 0;
   btn.disabled=false; btn.textContent="Continuar";
@@ -9405,20 +9500,22 @@ function gamesScreen(){
       <p>${esc(g.d)}</p><div class="glvs">${lvls}</div></div>`; };
   app.innerHTML = `<div class="screen">${appbar()}
     <div class="hello">${mbox("welcome")}<div class="bubble left">${esc(l[0])}<small>${esc(l[1])}</small></div></div>
+    ${resumeHTML("G")}
     <div class="ghead"><h2>🎮 Minijogos</h2><span>Comece no Fácil. Vença ${WINS_TO_UNLOCK} partidas para abrir o próximo nível.</span></div>
     ${card("grid")}${card("sentence")}${card("sudoku")}
   </div>${nav()}`;
-  bindNav();
+  bindNav(); bindResume();
   app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const id=b.dataset.g, i=+b.dataset.lv;
     if(!levelOpen(id,i)){ b.classList.add("shake"); sfx.no(); setTimeout(()=>b.classList.remove("shake"),400);
       toast(`Vença ${WINS_TO_UNLOCK} partidas no ${GAME_LEVELS[i-1].name} para abrir o ${GAME_LEVELS[i].name}`); return; }
     sfx.tap(); GAME_START(id)(GAME_LEVELS[i].id); });
 }
-function quitGame(){ if(G) clearTimeout(G.idle); G=null; tab="games"; render(); window.scrollTo(0,0); }
+function quitGame(){ if(G) clearTimeout(G.idle); endMatch("G"); G=null; tab="games"; render(); window.scrollTo(0,0); }
 function sayEn(text){ speak(text, "en-US"); }
 
 /* fim de partida (os dois jogos): XP, vitórias, sequência e desbloqueio */
 function gameEnd(win, title, statsHTML, extraHTML, bonus){
+  endMatch("G");
   const g=G.game, lv=G.lv, i=GAME_LEVELS.findIndex(x=>x.id===lv), before=gWins(g,lv);
   const lines=[];
   if (win){ S.games[g]=S.games[g]||{}; S.games[g][lv]=before+1; lines.push([`Vitória no ${GAME_LEVELS[i].name}`, GAME_XP[lv]]); }
@@ -9497,18 +9594,18 @@ function gridScreen(){
   const {cfg, letters, found, path}=G, n=cfg.n, cur=path.map(i=>letters[i]).join("");
   const useful=G.assist?gridUseful():null;
   const msg=G.msg || ["Use the letters in any order to make words!", "Use as letras em qualquer ordem para formar palavras!"];
-  app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${Math.min(1,found.length/cfg.target)*100}%"></i></div><div class="qcount">${found.length}/${cfg.target}</div></div>
+  paint(`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${Math.min(1,found.length/cfg.target)*100}%"></i></div><div class="qcount">${found.length}/${cfg.target}</div></div>
     <div class="gplay">
-      <div class="gsay">${mbox(G.mood||"thinking")}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
+      <div class="gsay">${mbox(G.mood||"thinking", M(), `data-beat="${G.n}.${G.hints}.${G.assist?1:0}"`)}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
       <div class="gword ${cur?"":"empty"}">${cur?esc(cur.toUpperCase()):`Forme palavras com ${cfg.min}+ letras`}</div>
       <div class="grid" style="grid-template-columns:repeat(${n},1fr);max-width:${n*74}px">${letters.map((ch,i)=>G.hidden.has(i)?`<button class="gl hid" data-i="${i}" aria-label="Letra escondida">?</button>`:`<button class="gl ${path.includes(i)?"on":""} ${useful&&!path.includes(i)&&!useful.has(ch)?"far":""} ${G.just&&G.just.includes(i)?"reveal":""}" data-i="${i}">${ch.toUpperCase()}</button>`).join("")}</div>
       <div class="grow-row"><button class="btn ghost" id="clear">Apagar</button><button class="btn" id="send" ${cur.length?"":"disabled"}>Enviar</button></div>
       <div class="gfound">${found.length?found.map(wordChip).join(""):`<span class="empty">As palavras que você achar aparecem aqui.</span>`}</div>
       <div id="mean">${G.meanW?meanHTML(G.meanW):""}</div>
       <div class="grow-row small"><button class="btn ghost" id="hint">💡 Dica${G.assist?" · ajuda ligada":""}</button><button class="btn ghost" id="giveup">Terminar</button></div>
-    </div></div>`;
+    </div></div>`, G);
   document.getElementById("quit").onclick=quitGame;
-  G.just=null;
+  G.just=null; keepMatch("G");
   clearTimeout(G.idle); const me=G;
   if(!G.assist) G.idle=setTimeout(()=>{ if(G!==me || G.assist || !document.querySelector(".grid")) return; G.assist=true; G.mood="encourage";
     G.msg=["Stuck? I dimmed the letters that don't lead to a word.", "Travou? Apaguei as letras que não levam a nenhuma palavra."]; gridScreen(); }, GRID_IDLE);
@@ -9594,7 +9691,7 @@ function sentenceIntro(){
       <div class="bubble">${esc(l[0])}<small>${esc(l[1])}</small></div>
       <div class="tip" style="text-align:left;margin-top:14px">💡 ${G.cfg.fake?`Cuidado: no meio das peças tem ${G.cfg.fake} palavra${G.cfg.fake>1?"s":""} que não faz${G.cfg.fake>1?"em":""} parte da frase. `:""}${G.cfg.pt?"A tradução aparece para te ajudar.":"No Difícil, a tradução só aparece depois que você responde."} Depois de cada frase, repita em voz alta!</div>
     </div><div class="foot"><button class="btn" id="go">Começar</button></div></div>`;
-  document.getElementById("quit").onclick=quitGame;
+  document.getElementById("quit").onclick=quitGame; keepMatch("G");
   document.getElementById("go").onclick=()=>{ sfx.tap(); sentenceQ(); };
 }
 function sentenceQ(){
@@ -9613,7 +9710,7 @@ function sentenceQ(){
     <div class="foot" id="foot"><div class="fb" id="fb"></div><button class="btn" id="check" disabled>Verificar</button></div></div>`;
   document.getElementById("quit").onclick=quitGame;
   app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
-  setTimeout(()=>speak(s.key), 250);
+  keepMatch("G"); setTimeout(()=>speak(s.key), 250);
   const btn=document.getElementById("check"), slot=document.getElementById("slot"), picked=[];
   app.querySelectorAll(".bank .w").forEach(b=>b.onclick=()=>{
     if(b.classList.contains("used")||btn.dataset.locked) return; b.classList.add("used"); sfx.tap();
@@ -9621,7 +9718,7 @@ function sentenceQ(){
     c.onclick=()=>{ if(btn.dataset.locked) return; c.remove(); b.classList.remove("used"); picked.splice(picked.findIndex(p=>p.c===c),1); btn.disabled=!picked.length; };
     btn.disabled=false; });
   btn.onclick=()=>{ btn.dataset.locked=1; const ok=norm(picked.map(p=>p.b.textContent).join(" "))===norm(s.en);
-    G.n++; if(ok) G.ok++; G.res.push({s, ok});
+    G.n++; if(ok) G.ok++; G.res.push({s, ok}); keepMatch("G");
     const foot=document.getElementById("foot"), fb=document.getElementById("fb"), l=mascotLine(M(), ok?"happy":"oops");
     foot.className="foot "+(ok?"ok":"no"); ok?sfx.ok():sfx.no();
     fb.innerHTML=`${mbox(ok?"happy":"encourage")}<div><span class="h">${esc(l[0])}</span><span class="pt">${esc(l[1])}</span>
@@ -9748,17 +9845,17 @@ function sudokuScreen(){
     return `<button class="${cls}" data-c="${i}" aria-label="Linha ${r+1}, coluna ${c+1}${v?`: ${sdkLetter(v)}`:""}">${sdkLetter(v)}</button>`; }).join("");
   const keys=P.letters.map((L,k)=>({L,v:k+1})).sort((a,b)=>a.L.localeCompare(b.L));
   const used=v=>g.filter(x=>x===v).length;
-  app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${(filled-given)/(81-given)*100}%"></i></div><div class="qcount">${filled-given}/${81-given}</div></div>
+  paint(`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${(filled-given)/(81-given)*100}%"></i></div><div class="qcount">${filled-given}/${81-given}</div></div>
     <div class="gplay">
-      <div class="gsay">${mbox(G.mood||"thinking")}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
+      <div class="gsay">${mbox(G.mood||"thinking", M(), G.mood?`data-beat="${G.n}.${G.hints}"`:"")}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
       <div class="sdk-count">🔤 Palavras: <b>${G.got.size} de ${total}</b></div>
       <div class="sdk">${cells}</div>
       <div class="keys">${keys.map(k=>`<button class="key ${used(k.v)>=9?"full":""}" data-k="${k.v}">${k.L}</button>`).join("")}<button class="key del" data-k="0" aria-label="Apagar">⌫</button></div>
       <div class="gfound">${gotW.length?gotW.map(wordChip).join(""):`<span class="empty">As palavras que você formar aparecem aqui.</span>`}</div>
       <div id="mean">${G.meanW?meanHTML(G.meanW):""}</div>
       <div class="grow-row small"><button class="btn ghost" id="hint">💡 Dica (${sdkHints()-G.hints})</button><button class="btn ghost" id="giveup">Terminar</button></div>
-    </div></div>`;
-  document.getElementById("quit").onclick=quitGame;
+    </div></div>`, G);
+  document.getElementById("quit").onclick=quitGame; keepMatch("G");
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ G.sel=+b.dataset.c; sfx.tap(); sudokuScreen(); });
   app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>sudokuPut(+b.dataset.k));
   document.getElementById("hint").onclick=sudokuHint;

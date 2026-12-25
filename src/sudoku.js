@@ -37,17 +37,17 @@ function sudokuScreen(){
     return `<button class="${cls}" data-c="${i}" aria-label="Linha ${r+1}, coluna ${c+1}${v?`: ${sdkLetter(v)}`:""}">${sdkLetter(v)}</button>`; }).join("");
   const keys=P.letters.map((L,k)=>({L,v:k+1})).sort((a,b)=>a.L.localeCompare(b.L));
   const used=v=>g.filter(x=>x===v).length;
-  app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${(filled-given)/(81-given)*100}%"></i></div><div class="qcount">${filled-given}/${81-given}</div></div>
+  paint(`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${(filled-given)/(81-given)*100}%"></i></div><div class="qcount">${filled-given}/${81-given}</div></div>
     <div class="gplay">
-      <div class="gsay">${mbox(G.mood||"thinking")}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
+      <div class="gsay">${mbox(G.mood||"thinking", M(), G.mood?`data-beat="${G.n}.${G.hints}"`:"")}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
       <div class="sdk-count">🔤 Palavras: <b>${G.got.size} de ${total}</b></div>
       <div class="sdk">${cells}</div>
       <div class="keys">${keys.map(k=>`<button class="key ${used(k.v)>=9?"full":""}" data-k="${k.v}">${k.L}</button>`).join("")}<button class="key del" data-k="0" aria-label="Apagar">⌫</button></div>
       <div class="gfound">${gotW.length?gotW.map(wordChip).join(""):`<span class="empty">As palavras que você formar aparecem aqui.</span>`}</div>
       <div id="mean">${G.meanW?meanHTML(G.meanW):""}</div>
       <div class="grow-row small"><button class="btn ghost" id="hint">💡 Dica (${sdkHints()-G.hints})</button><button class="btn ghost" id="giveup">Terminar</button></div>
-    </div></div>`;
-  document.getElementById("quit").onclick=quitGame;
+    </div></div>`, G);
+  document.getElementById("quit").onclick=quitGame; keepMatch("G");
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ G.sel=+b.dataset.c; sfx.tap(); sudokuScreen(); });
   app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>sudokuPut(+b.dataset.k));
   document.getElementById("hint").onclick=sudokuHint;

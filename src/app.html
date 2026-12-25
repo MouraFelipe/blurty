@@ -193,6 +193,13 @@
   .next small{display:block;font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
   .next b{font-size:19px;font-family:"Baloo 2";line-height:1.1}
   .next .g{font-size:14px;opacity:.92;display:block;margin-top:2px}
+  .resume{margin:14px 16px 0;display:flex;background:var(--card);border:2px solid var(--accent);border-bottom-width:5px;border-radius:18px;overflow:hidden}
+  .resume .rgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 0 11px 12px;text-align:left}
+  .resume .ic{font-size:20px;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+  .resume small{display:block;font-weight:900;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .resume b{display:block;font-size:18px;font-family:"Baloo 2";line-height:1.15}
+  .resume .g{font-size:14px;color:var(--muted)}
+  .resume .rx{flex:none;width:48px;font-size:17px;color:var(--muted)}
   .revbtn{margin:12px 16px 0;display:flex;gap:12px;align-items:center;width:calc(100% - 32px);text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:12px 14px}
   .revbtn .n{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px}
   .revbtn b{display:block}.revbtn span{font-size:13px;color:var(--muted)}
@@ -748,12 +755,12 @@ function checkAch(){ const out=[]; ACH.forEach(a=>{ if(!S.achieved[a.id]&&a.ok()
 /* ================== escolha de mascote ================== */
 function pickScreen(mode){ // mode: "first" | "change"
   let sel = mode==="change" ? M() : null;
-  const ids = Object.keys(MASCOTS);
+  const ids = Object.keys(MASCOTS), me = {};
   function draw(){
     applyTheme(sel);
     const m = sel && MASCOTS[sel];
     const line = sel ? mascotLine(sel,"welcome") : null;
-    app.innerHTML = `<div class="screen pick">
+    paint(`<div class="screen pick">
       ${mode==="first"?`<div class="brand"><b>Blurty<span>.</span></b><small>Blurty it out!</small><em>Fale sem medo. Errar faz parte.</em></div>`:""}
       <h1>${mode==="first"?"Escolha seu companheiro":"Trocar mascote"}</h1>
       <p class="sub">${mode==="first"?"Ele vai te acompanhar em toda a jornada. Dá para trocar depois no Perfil.":"Seu XP, fases, conquistas e sequência continuam iguais."}</p>
@@ -765,7 +772,7 @@ function pickScreen(mode){ // mode: "first" | "change"
       <div class="foot">
         <button class="btn" id="ok" ${sel?"":"disabled"}>${sel?`Escolher ${MASCOTS[sel].name}`:"Escolha um mascote"}</button>
         ${mode==="change"?`<button class="btn ghost" id="cancel" style="margin-top:10px">Cancelar</button>`:""}
-      </div></div>`;
+      </div></div>`, me);
     app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ sel=b.dataset.m; sfx.tap(); draw(); });
     document.getElementById("ok").onclick = ()=>{
       if(!sel) return;
@@ -816,6 +823,7 @@ function mapScreen(){
   } else if (nx.type==="challenge"){
     next = `<button class="next" id="next"><span class="ic">🎁</span><span><small>Próxima atividade · ${esc(nx.c.b.title)}</small><b>Desafio surpresa</b><span class="g">Vença e ganhe um item para o seu mascote</span></span></button>`;
   }
+  if (sameAsNext(nx)) next = "";
   const rc = myReview().length;
   const blocks = MAIN.map((b,bi)=>{
     const n=b.phases.filter(p=>done(p.id)).length, offs=[0,56,76,36,-30];
@@ -832,12 +840,12 @@ function mapScreen(){
   const soon = CUR.upcoming.map((u,i)=>`<div class="soon"><span class="e">${u.emoji}</span><div><b>Bloco ${MAIN.length+i+1} · ${esc(u.title)}</b><span>${u.level} · ${esc(u.pt)} · em breve</span></div></div>`).join("");
   app.innerHTML = `<div class="screen">${appbar()}
     <div class="hello">${mbox(mood, M(), 'id="mtap" title="Toque em mim"')}<div class="bubble left">${esc(line[0])}<small>${esc(line[1])}</small></div></div>
-    ${next}
+    ${resumeHTML("L","G")}${next}
     ${rc && nx.type!=="review" ? `<button class="revbtn" id="rev"><span class="n">🔁</span><div><b>Revisão</b><span>${rc} item(ns) para reforçar · +8 XP cada</span></div></button>`:""}
     ${blocks}${soon}
     ${storageOK?"":`<p class="empty" style="margin:16px">⚠️ Este navegador não está salvando o progresso (modo anônimo?).</p>`}
   </div>${nav()}`;
-  bindNav();
+  bindNav(); bindResume();
   const nb=document.getElementById("next"); if(nb) nb.onclick=()=>{ sfx.tap(); goNext(nx); };
   const rb=document.getElementById("rev"); if(rb) rb.onclick=()=>{ sfx.tap(); startReview(); };
   document.getElementById("mtap").onclick=()=>{ const l=mascotLine(M(),"happy"); const h=document.querySelector(".hello");
@@ -935,7 +943,7 @@ function appBox(){
 function bindApp(){ const b=document.getElementById("install"); if(b) b.onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt=null; const x=document.getElementById("appbox"); if(x){ x.innerHTML=appBox(); bindApp(); } }; }
 function meScreen(){
   const m=MASCOTS[M()], line=mascotLine(M(),"encourage");
-  app.innerHTML = `<div class="screen">${appbar()}<div class="pad"><h1 class="h1">Perfil</h1>
+  paint(`<div class="screen">${appbar()}<div class="pad"><h1 class="h1">Perfil</h1>
     <div class="card" style="text-align:center;padding:18px">
       <div style="width:150px;height:150px;margin:0 auto">${mascotSVG(M(),"welcome",{accessories:S.profile.accessories})}</div>
       <div class="disp" style="font-size:30px;font-weight:800;line-height:1">${m.name}</div>
@@ -962,7 +970,7 @@ function meScreen(){
       <p><b>To blurt</b> é soltar as palavras sem pensar demais. No Blurty você se joga, fala sem medo e erra sem medo: errar faz parte de aprender.</p></div>
     <p class="empty" style="margin-top:14px">Trocar de mascote muda só o personagem e as cores. XP, fases, conquistas, histórico e sequência continuam.</p>
     <p class="empty">Seu progresso fica salvo neste aparelho e neste navegador.</p>
-  </div></div>${nav()}`;
+  </div></div>${nav()}`, "me");
   bindNav(); document.getElementById("chg").onclick=()=>{ sfx.tap(); pickScreen("change"); };
   document.getElementById("langs").onclick=()=>{ sfx.tap(); langScreen("change"); };
   bindApp();
@@ -989,6 +997,8 @@ function langScreen(mode){ // mode: "first" | "change"
   const c=document.getElementById("cancel"); if(c) c.onclick=()=>{ sfx.tap(); render(); };
   window.scrollTo(0,0);
 }
+
+/*PARTIDA*/
 
 /* ================== sessão ================== */
 let L;
@@ -1063,7 +1073,7 @@ function chalIntro(){
   document.getElementById("map").onclick=quit; window.scrollTo(0,0);
 }
 function chalCard(){
-  const c=L.c;
+  const c=L.c; keepMatch("L");
   app.innerHTML = `<div class="screen">${topBar()}<div class="page">
       <div class="kicker">Desafio surpresa · Expressão secreta</div>
       <h2>🤫 ${esc(c.title)}</h2><div class="ptitle">${esc(c.pt)}</div>
@@ -1074,7 +1084,7 @@ function chalCard(){
   window.scrollTo(0,0);
 }
 function topBar(){ return `<div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${L.n/L.total*100}%"></i></div><div class="qcount">${Math.min(L.n+1,L.total)}/${L.total}</div></div>`; }
-function quit(){ tab="map"; render(); window.scrollTo(0,0); }
+function quit(){ endMatch("L"); tab="map"; render(); window.scrollTo(0,0); }
 
 function readingHTML(blocks){
   return blocks.map(x=>{
@@ -1088,7 +1098,7 @@ function readingHTML(blocks){
   }).join("");
 }
 function learnCard(){
-  const {p,b}=L, i=PHASES[p.id].i;
+  const {p,b}=L, i=PHASES[p.id].i; keepMatch("L");
   app.innerHTML = `<div class="screen">${topBar()}<div class="page">
       <div class="kicker">${esc(b.title)} · Fase ${i+1} de ${b.phases.length}</div>
       <h2>${p.emoji} ${esc(p.title)}</h2><div class="ptitle">${esc(p.pt)}</div>
@@ -1101,8 +1111,8 @@ function learnCard(){
 }
 
 function nextQ(){
-  if (!L.queue.length) return L.mode==="review"?finishReview():L.mode==="challenge"?finishChallenge():L.mode==="mastery"?finishMastery():finishPhase();
-  const q=L.cur=L.queue.shift();
+  if (!L.queue.length){ endMatch("L"); return L.mode==="review"?finishReview():L.mode==="challenge"?finishChallenge():L.mode==="mastery"?finishMastery():finishPhase(); }
+  const q=L.cur=L.queue.shift(); L.told=false; keepMatch("L");
   app.innerHTML = `<div class="screen">${topBar()}<div class="q"><div class="qhead">
       <div class="type">${L.mode==="review"?"Revisão · ":L.mode==="challenge"?"Desafio · ":L.mode==="mastery"?"Teste de domínio · ":""}${esc(q.kind||{choice:"Escolha",build:"Monte a frase",match:"Associe"}[q.type])}</div><div class="qm">${mascotSVG(M(),"thinking")}</div></div>
       ${q.situation?`<div class="sit"><span>📍</span><span>${esc(q.situation)}</span></div>`:""}
@@ -1165,7 +1175,7 @@ function result(ok, correctText){
     const l=mascotLine(M(),"sad");
     fb.innerHTML=`${mbox("encourage")}<div><span class="h">${esc(l[0])}</span><span class="pt">${esc(l[1])}</span>${correctText?`<p>Resposta certa: <b>${esc(correctText)}</b></p>`:""}<p>${q.explain}</p><p style="font-size:13px;color:var(--muted)">Errar faz parte: ela vai para a Revisão para você treinar.</p></div>`;
   }
-  persist();
+  persist(); L.told=true; keepMatch("L");
   document.querySelector(".bar i").style.width=(L.n/L.total*100)+"%";
   const pep = S.stats.answered % PEP_EVERY === 0;
   btn.disabled=false; btn.textContent="Continuar";
