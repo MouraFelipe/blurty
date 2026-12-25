@@ -298,6 +298,25 @@ const MascotArt = (()=>{
     roundGlasses: (ch,c,accent)=>{ const [[x1,y1],[x2,y2]]=ch.eyes, e=ch.er, y=(y1+y2)/2, R=e*1.35;
       return `<g class="acc" fill="none" stroke="#3B2A1E" stroke-width="2.6"><circle cx="${x1}" cy="${y}" r="${R}" fill="#FFFFFF" fill-opacity=".12"/><circle cx="${x2}" cy="${y}" r="${R}" fill="#FFFFFF" fill-opacity=".12"/>
         <path d="M${x1+R} ${y} Q${(x1+x2)/2} ${y-e*.6} ${x2-R} ${y}"/><path d="M${x1-R} ${y-e*.2} L${x1-R-e*.6} ${y-e*.4} M${x2+R} ${y-e*.2} L${x2+R+e*.6} ${y-e*.4}" stroke-linecap="round"/></g>`; },
+    cowboyHat: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})" stroke="${INK}" stroke-width="2" stroke-linejoin="round">
+      <path d="M${x-15} ${y+4} Q${x-15} ${y-17} ${x-7} ${y-17} Q${x} ${y-12} ${x+7} ${y-17} Q${x+15} ${y-17} ${x+15} ${y+4} Z" fill="#A8693A"/>
+      <path d="M${x-15} ${y-2} Q${x} ${y+3} ${x+15} ${y-2} L${x+15} ${y+4} Q${x} ${y+8} ${x-15} ${y+4} Z" fill="#5C3318"/>
+      <path d="M${x-30} ${y-3} Q${x-24} ${y+9} ${x} ${y+8} Q${x+24} ${y+9} ${x+30} ${y-3} Q${x+27} ${y+14} ${x} ${y+14} Q${x-27} ${y+14} ${x-30} ${y-3} Z" fill="#A8693A"/></g>`; },
+    wizardHat: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})" stroke="${INK}" stroke-width="2" stroke-linejoin="round">
+      <path d="M${x-16} ${y+6} L${x+2} ${y-32} Q${x+7} ${y-34} ${x+11} ${y-28} L${x+16} ${y+6} Z" fill="#4B3C8F"/>
+      <ellipse cx="${x}" cy="${y+7}" rx="26" ry="6" fill="#4B3C8F"/>
+      <g fill="#F2C14E" stroke="none"><circle cx="${x-4}" cy="${y-4}" r="2.4"/><circle cx="${x+6}" cy="${y-10}" r="1.8"/><circle cx="${x+3}" cy="${y-20}" r="1.6"/><circle cx="${x+9}" cy="${y+1}" r="1.6"/></g></g>`; },
+    heartGlasses: (ch,c,accent)=>{ const [[x1,y1],[x2,y2]]=ch.eyes, e=ch.er, y=(y1+y2)/2, s=e*1.55;
+      const heart=cx=>`<path d="M${cx} ${y+s} C${cx-s*1.7} ${y-s*.1} ${cx-s*.9} ${y-s*1.2} ${cx} ${y-s*.45} C${cx+s*.9} ${y-s*1.2} ${cx+s*1.7} ${y-s*.1} ${cx} ${y+s} Z" fill="#E2557B" fill-opacity=".45" stroke="#B02E55" stroke-width="2.4" stroke-linejoin="round"/>`;
+      return `<g class="acc">${heart(x1)}${heart(x2)}<path d="M${x1+s*.8} ${y-s*.3} Q${(x1+x2)/2} ${y-s*.7} ${x2-s*.8} ${y-s*.3}" stroke="#B02E55" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`; },
+    fedora: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r-5} ${x} ${y})" stroke="${INK}" stroke-width="2" stroke-linejoin="round">
+      <path d="M${x-16} ${y+4} L${x-13} ${y-14} Q${x-5} ${y-19} ${x} ${y-14} Q${x+6} ${y-19} ${x+13} ${y-13} L${x+16} ${y+4} Z" fill="#6B6F78"/>
+      <path d="M${x-16} ${y-3} L${x+16} ${y-3} L${x+16} ${y+4} L${x-16} ${y+4} Z" fill="#2B2D33"/>
+      <path d="M${x-27} ${y+6} Q${x} ${y-1} ${x+27} ${y+5} Q${x+22} ${y+12} ${x} ${y+11} Q${x-22} ${y+13} ${x-27} ${y+6} Z" fill="#6B6F78"/></g>`; },
+    gradCap: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})" stroke="${INK}" stroke-width="2" stroke-linejoin="round">
+      <path d="M${x-15} ${y-4} L${x-15} ${y+7} Q${x} ${y+13} ${x+15} ${y+7} L${x+15} ${y-4} Z" fill="#2B2D33"/>
+      <path d="M${x} ${y-17} L${x+29} ${y-6} L${x} ${y+4} L${x-29} ${y-6} Z" fill="#3B3F4A"/>
+      <path d="M${x} ${y-7} L${x+22} ${y-3} L${x+22} ${y+9}" stroke="#F2C14E" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="${x+22}" cy="${y+12}" r="3.2" fill="#F2C14E" stroke-width="1.4"/></g>`; },
     beret: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r-12} ${x} ${y})">
       <path d="M${x-20} ${y+4} Q${x-24} ${y-12} ${x} ${y-13} Q${x+26} ${y-12} ${x+22} ${y+3} Q${x} ${y+9} ${x-20} ${y+4} Z" fill="#B23A48" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M${x-12} ${y-6} Q${x-4} ${y-10} ${x+6} ${y-9}" stroke="#fff" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"/>
@@ -309,7 +328,7 @@ const MascotArt = (()=>{
         <path d="M${x1+w/2} ${y-h*.18} Q${(x1+x2)/2} ${y-h*.42} ${x2-w/2} ${y-h*.18}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
         <path d="M${x1-w/2} ${y-h*.2} L${x1-w/2-e*.7} ${y-h*.32}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x2+w/2} ${y-h*.2} L${x2+w/2+e*.7} ${y-h*.32}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></g>`; }
   };
-  const HEAD_ITEMS = ["partyHat","crown","cap","flower","chefHat","tyrolean","beanie","pilotCap","headband","starClip","headphones","beret"];
+  const HEAD_ITEMS = ["partyHat","crown","cap","flower","chefHat","tyrolean","beanie","pilotCap","headband","starClip","headphones","beret","cowboyHat","wizardHat","fedora","gradCap"];
   /* visuais especiais: trocam as cores do mascote */
   const SKINS = {golden: {body:"#E9B744", belly:"#FFF3CC", line:"#86600F", extra:"#C9922A"},
                  silver: {body:"#B8C1CC", belly:"#F1F4F8", line:"#5B6573", extra:"#8E99A8"}};
