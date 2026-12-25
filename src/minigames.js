@@ -35,20 +35,22 @@ function gamesScreen(){
       <p>${esc(g.d)}</p><div class="glvs">${lvls}</div></div>`; };
   app.innerHTML = `<div class="screen">${appbar()}
     <div class="hello">${mbox("welcome")}<div class="bubble left">${esc(l[0])}<small>${esc(l[1])}</small></div></div>
+    ${resumeHTML("G")}
     <div class="ghead"><h2>🎮 Minijogos</h2><span>Comece no Fácil. Vença ${WINS_TO_UNLOCK} partidas para abrir o próximo nível.</span></div>
     ${card("grid")}${card("sentence")}${card("sudoku")}
   </div>${nav()}`;
-  bindNav();
+  bindNav(); bindResume();
   app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const id=b.dataset.g, i=+b.dataset.lv;
     if(!levelOpen(id,i)){ b.classList.add("shake"); sfx.no(); setTimeout(()=>b.classList.remove("shake"),400);
       toast(`Vença ${WINS_TO_UNLOCK} partidas no ${GAME_LEVELS[i-1].name} para abrir o ${GAME_LEVELS[i].name}`); return; }
     sfx.tap(); GAME_START(id)(GAME_LEVELS[i].id); });
 }
-function quitGame(){ if(G) clearTimeout(G.idle); G=null; tab="games"; render(); window.scrollTo(0,0); }
+function quitGame(){ if(G) clearTimeout(G.idle); endMatch("G"); G=null; tab="games"; render(); window.scrollTo(0,0); }
 function sayEn(text){ speak(text, "en-US"); }
 
 /* fim de partida (os dois jogos): XP, vitórias, sequência e desbloqueio */
 function gameEnd(win, title, statsHTML, extraHTML, bonus){
+  endMatch("G");
   const g=G.game, lv=G.lv, i=GAME_LEVELS.findIndex(x=>x.id===lv), before=gWins(g,lv);
   const lines=[];
   if (win){ S.games[g]=S.games[g]||{}; S.games[g][lv]=before+1; lines.push([`Vitória no ${GAME_LEVELS[i].name}`, GAME_XP[lv]]); }
@@ -127,18 +129,18 @@ function gridScreen(){
   const {cfg, letters, found, path}=G, n=cfg.n, cur=path.map(i=>letters[i]).join("");
   const useful=G.assist?gridUseful():null;
   const msg=G.msg || ["Use the letters in any order to make words!", "Use as letras em qualquer ordem para formar palavras!"];
-  app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${Math.min(1,found.length/cfg.target)*100}%"></i></div><div class="qcount">${found.length}/${cfg.target}</div></div>
+  paint(`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:${Math.min(1,found.length/cfg.target)*100}%"></i></div><div class="qcount">${found.length}/${cfg.target}</div></div>
     <div class="gplay">
-      <div class="gsay">${mbox(G.mood||"thinking")}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
+      <div class="gsay">${mbox(G.mood||"thinking", M(), `data-beat="${G.n}.${G.hints}.${G.assist?1:0}"`)}<div class="bubble left">${esc(msg[0])}<small>${esc(msg[1])}</small></div></div>
       <div class="gword ${cur?"":"empty"}">${cur?esc(cur.toUpperCase()):`Forme palavras com ${cfg.min}+ letras`}</div>
       <div class="grid" style="grid-template-columns:repeat(${n},1fr);max-width:${n*74}px">${letters.map((ch,i)=>G.hidden.has(i)?`<button class="gl hid" data-i="${i}" aria-label="Letra escondida">?</button>`:`<button class="gl ${path.includes(i)?"on":""} ${useful&&!path.includes(i)&&!useful.has(ch)?"far":""} ${G.just&&G.just.includes(i)?"reveal":""}" data-i="${i}">${ch.toUpperCase()}</button>`).join("")}</div>
       <div class="grow-row"><button class="btn ghost" id="clear">Apagar</button><button class="btn" id="send" ${cur.length?"":"disabled"}>Enviar</button></div>
       <div class="gfound">${found.length?found.map(wordChip).join(""):`<span class="empty">As palavras que você achar aparecem aqui.</span>`}</div>
       <div id="mean">${G.meanW?meanHTML(G.meanW):""}</div>
       <div class="grow-row small"><button class="btn ghost" id="hint">💡 Dica${G.assist?" · ajuda ligada":""}</button><button class="btn ghost" id="giveup">Terminar</button></div>
-    </div></div>`;
+    </div></div>`, G);
   document.getElementById("quit").onclick=quitGame;
-  G.just=null;
+  G.just=null; keepMatch("G");
   clearTimeout(G.idle); const me=G;
   if(!G.assist) G.idle=setTimeout(()=>{ if(G!==me || G.assist || !document.querySelector(".grid")) return; G.assist=true; G.mood="encourage";
     G.msg=["Stuck? I dimmed the letters that don't lead to a word.", "Travou? Apaguei as letras que não levam a nenhuma palavra."]; gridScreen(); }, GRID_IDLE);
@@ -224,7 +226,7 @@ function sentenceIntro(){
       <div class="bubble">${esc(l[0])}<small>${esc(l[1])}</small></div>
       <div class="tip" style="text-align:left;margin-top:14px">💡 ${G.cfg.fake?`Cuidado: no meio das peças tem ${G.cfg.fake} palavra${G.cfg.fake>1?"s":""} que não faz${G.cfg.fake>1?"em":""} parte da frase. `:""}${G.cfg.pt?"A tradução aparece para te ajudar.":"No Difícil, a tradução só aparece depois que você responde."} Depois de cada frase, repita em voz alta!</div>
     </div><div class="foot"><button class="btn" id="go">Começar</button></div></div>`;
-  document.getElementById("quit").onclick=quitGame;
+  document.getElementById("quit").onclick=quitGame; keepMatch("G");
   document.getElementById("go").onclick=()=>{ sfx.tap(); sentenceQ(); };
 }
 function sentenceQ(){
@@ -243,7 +245,7 @@ function sentenceQ(){
     <div class="foot" id="foot"><div class="fb" id="fb"></div><button class="btn" id="check" disabled>Verificar</button></div></div>`;
   document.getElementById("quit").onclick=quitGame;
   app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
-  setTimeout(()=>speak(s.key), 250);
+  keepMatch("G"); setTimeout(()=>speak(s.key), 250);
   const btn=document.getElementById("check"), slot=document.getElementById("slot"), picked=[];
   app.querySelectorAll(".bank .w").forEach(b=>b.onclick=()=>{
     if(b.classList.contains("used")||btn.dataset.locked) return; b.classList.add("used"); sfx.tap();
@@ -251,7 +253,7 @@ function sentenceQ(){
     c.onclick=()=>{ if(btn.dataset.locked) return; c.remove(); b.classList.remove("used"); picked.splice(picked.findIndex(p=>p.c===c),1); btn.disabled=!picked.length; };
     btn.disabled=false; });
   btn.onclick=()=>{ btn.dataset.locked=1; const ok=norm(picked.map(p=>p.b.textContent).join(" "))===norm(s.en);
-    G.n++; if(ok) G.ok++; G.res.push({s, ok});
+    G.n++; if(ok) G.ok++; G.res.push({s, ok}); keepMatch("G");
     const foot=document.getElementById("foot"), fb=document.getElementById("fb"), l=mascotLine(M(), ok?"happy":"oops");
     foot.className="foot "+(ok?"ok":"no"); ok?sfx.ok():sfx.no();
     fb.innerHTML=`${mbox(ok?"happy":"encourage")}<div><span class="h">${esc(l[0])}</span><span class="pt">${esc(l[1])}</span>

@@ -31,6 +31,7 @@ O projeto também está preparado para virar app Android com Capacitor (`com.blu
   - **English Sudoku:** sudoku 9×9 tradicional (nove quadros 3×3) com 9 letras no lugar dos números. As letras são escolhidas para que cada quadro esconda palavras de 3 letras em inglês, lidas no sentido normal (linha →, coluna ↓ e diagonais de cima para baixo). Ao completar uma, ela acende, entra na lista com o botão ? (significado) e dá +3 XP. Vence quem completa o sudoku. Toda partida tem solução única (o gerador tira letras uma a uma e confere com um resolvedor). Letras dadas: 40, 32 e 27 por nível; letras repetidas ficam em vermelho; há 3 dicas. Núcleo em `src/sudoku-core.js` e tela em `src/sudoku.js`.
 - **Blocos novos com data (🔒):** um bloco pode ter data de liberação (`RELEASE`, em `src/app.html`). Antes dela, ele aparece no mapa travado com "libera amanhã" ou "libera em dd/mm". Vale junto com a regra de um bloco por dia. Para liberar antes, é só trocar ou apagar a data.
 - **Sequência de dias (🔥):** conta os dias seguidos em que você conclui ao menos uma atividade (fase, revisão ou desafio). No primeiro dia novo, aparece uma comemoração: o mascote faz uma ação própria, com efeito de fogo, uma fala dele e dados reais do seu progresso (recorde, o que você fez hoje, expressões estudadas e quanto falta para a próxima meta).
+- **Continuar de onde parou:** a partida fica guardada a cada passo. Se o celular fechar o app no meio de um minijogo ou de uma fase, aparece um cartão no mapa para continuar. Sair no ✕ encerra a partida.
 - **Progresso:** XP, sequência de dias, taxa de acertos, histórico, conquistas e revisão do que você errou. Fica salvo no navegador.
 
 ## Conteúdo atual
@@ -50,10 +51,12 @@ O projeto também está preparado para virar app Android com Capacitor (`com.blu
 - Mascotes, cores e mensagens: `src/mascots.js`
 - Desenho dos mascotes, expressões e acessórios: `src/mascot-art.js`
 - App: `src/app.html`
+- Partida guardada e tela sem piscar: `src/partida.js`
 - Gerar o `index.html`: `python3 src/build.py`
 - Teste do Bloco 3 (fases, desafios e prêmios): `python tests/test_bloco3.py` (precisa do Playwright)
 - Teste de domínio (reprovar, aprovar e subir de nível): `python tests/test_dominio.py`
 - Desbloqueio por dia (Bloco 2 travado até amanhã e aberto no dia seguinte): `python tests/test_desbloqueio_diario.py`
 - Minijogos (níveis travados, vitórias e desbloqueio): `python tests/test_minijogos.py`
 - Blocos 4 a 7 e liberação por data (joga o Bloco 4 e avança o relógio até 02/12): `python tests/test_novos_blocos.py`
+- Partida guardada e tela sem piscar: `python tests/test_partida.py`
 - Teste do alemão (troca de idioma, Bloco 1, desafios, XP por idioma e primeiro acesso): `python tests/test_alemao.py`
