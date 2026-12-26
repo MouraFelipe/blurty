@@ -22,7 +22,12 @@ const PRIZES = {
   headphones: {name: "Fones de ouvido", e: "🎧", slot: "head"},
   roundGlasses:{name: "Óculos redondos", e: "👓", slot: "face"},
   beret:      {name: "Boina",          e: "🎨", slot: "head"},
-  silver:     {name: "Visual prateado", e: "🪩", slot: "skin"}   // muda as cores do mascote para prateado
+  silver:     {name: "Visual prateado", e: "🪩", slot: "skin"},  // muda as cores do mascote para prateado
+  cowboyHat:  {name: "Chapéu de cowboy", e: "🤠", slot: "head"},
+  wizardHat:  {name: "Chapéu de mago", e: "🧙", slot: "head"},
+  heartGlasses:{name: "Óculos de coração", e: "💖", slot: "face"},
+  fedora:     {name: "Chapéu de detetive", e: "🕵️", slot: "head"},
+  gradCap:    {name: "Capelo de formatura", e: "🎓", slot: "head"}
 };
 
 const CHALLENGES = [
@@ -320,6 +325,111 @@ const CHALLENGES = [
       {type: "choice", kind: "Expressão secreta", prompt: "Numa mensagem, o que significa “BTW”?",
        options: ["By the way (aliás)", "Bring the water (traga a água)", "Back to work (de volta ao trabalho)"], answer: 0,
        explain: "<b>BTW</b> = <i>by the way</i> = aliás, falando nisso."}
+    ]
+  },
+  {
+    id: "b8c1", block: "b8", after: "b8p4", prize: "cowboyHat",
+    title: "Time flies!", pt: "O tempo voa!",
+    reading: [
+        {say: ["@", "Secret! What to say when you meet someone after many years."], pt: "Segredo! O que dizer ao reencontrar alguém depois de muitos anos."},
+        {ex: "Time flies!", pt: "O tempo voa!"},
+        {ex: "Back in the day, there were no cell phones.", pt: "Antigamente, não havia celulares."},
+        {tip: "💡 <b>Back in the day</b> = antigamente, na minha época. Tem um tom de saudade."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Maya", "Is your son twelve already? Time flies!"]], prompt: "O que a Maya quis dizer?",
+       options: ["Que o tempo passou rápido", "Que o menino gosta de voar", "Que ela está atrasada"], answer: 0,
+       explain: "<b>Time flies!</b> = o tempo voa!"},
+      {type: "choice", kind: "Expressão secreta", prompt: "Complete a frase", sentence: "___, we used to write letters.",
+       options: ["Back in the day", "Back to the day", "Back the day"], answer: 0,
+       explain: "<b>Back in the day</b> = antigamente. Combina com <b>used to</b>."},
+      {type: "build", kind: "Expressão secreta", situation: "Você fala da infância do seu avô.", prompt: "Monte: “Antigamente, tudo era mais barato.”",
+       words: ["Back", "in", "the", "day,", "everything", "was", "cheaper.", "at", "more"], answer: "Back in the day, everything was cheaper.",
+       explain: "<b>Cheap → cheaper</b>, sem <i>more</i>."}
+    ]
+  },
+  {
+    id: "b9c1", block: "b9", after: "b9p4", prize: "wizardHat",
+    title: "Play it by ear", pt: "Decidir na hora",
+    reading: [
+        {say: ["@", "No plan? No problem! Here's how natives say it."], pt: "Sem plano? Sem problema! Olha como os nativos dizem."},
+        {ex: "Let's play it by ear.", pt: "Vamos decidir na hora."},
+        {ex: "Can I take a rain check?", pt: "Pode ficar para a próxima?"},
+        {tip: "💡 <b>Play it by ear</b> vem da música: tocar de ouvido, sem partitura. <b>Take a rain check</b> recusa agora, mas deixa o convite em aberto."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Leo", "Where are we going after dinner?"], ["Maya", "Let's play it by ear."]], prompt: "O que a Maya quis dizer?",
+       options: ["Que decidem na hora", "Que vão ouvir música", "Que não ouviu a pergunta"], answer: 0,
+       explain: "<b>Play it by ear</b> = ver na hora, sem plano fechado."},
+      {type: "choice", kind: "Expressão secreta", situation: "Te convidaram para um café. Hoje não dá, mas você quer ir outro dia.", prompt: "O que você diz?",
+       options: ["Can I take a rain check?", "I don't like rain.", "Can I check the rain?"], answer: 0,
+       explain: "<b>Take a rain check</b> = deixar para a próxima. Nada a ver com chuva."},
+      {type: "build", kind: "Expressão secreta", situation: "Ninguém sabe se vai chover amanhã.", prompt: "Monte: “Não sei. Vamos decidir na hora.”",
+       words: ["I", "don't", "know.", "Let's", "play", "it", "by", "ear.", "hear", "for"], answer: "I don't know. Let's play it by ear.",
+       explain: "<b>Ear</b> = ouvido. <i>Hear</i> é o verbo ouvir."}
+    ]
+  },
+  {
+    id: "b10c1", block: "b10", after: "b10p4", prize: "heartGlasses",
+    title: "Sleep on it", pt: "Pensar com calma",
+    reading: [
+        {say: ["@", "Big decision? Don't answer now. Here's the secret!"], pt: "Decisão grande? Não responda agora. Aqui vai o segredo!"},
+        {ex: "Let me sleep on it.", pt: "Deixa eu pensar com calma até amanhã."},
+        {ex: "It's not rocket science!", pt: "Não é nenhum bicho de sete cabeças!"},
+        {tip: "💡 <b>Sleep on it</b> = deixar para decidir depois de uma noite de sono. <b>Rocket science</b> = ciência de foguetes: algo muito difícil."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Leo", "Do you want to buy the car?"], ["Maya", "Let me sleep on it."]], prompt: "O que a Maya vai fazer?",
+       options: ["Pensar e responder depois", "Dormir no carro", "Recusar na hora"], answer: 0,
+       explain: "<b>Sleep on it</b> = pensar com calma, decidir amanhã."},
+      {type: "choice", kind: "Expressão secreta", situation: "Seu amigo acha difícil trocar uma lâmpada. Você quer animar.", prompt: "O que você diz?",
+       options: ["Come on, it's not rocket science!", "Come on, it's rocket science!", "Come on, sleep on it!"], answer: 0,
+       explain: "<b>It's not rocket science</b> = não é tão difícil assim."},
+      {type: "build", kind: "Expressão secreta", situation: "Te ofereceram um emprego e pediram a resposta agora.", prompt: "Monte: “Posso pensar com calma até amanhã?”",
+       words: ["Can", "I", "sleep", "on", "it?", "in", "dream"], answer: "Can I sleep on it?",
+       explain: "É <b>on</b> it, e não <i>in</i>."}
+    ]
+  },
+  {
+    id: "b11c1", block: "b11", after: "b11p4", prize: "fedora",
+    title: "With a grain of salt", pt: "Com um pé atrás",
+    reading: [
+        {say: ["@", "Not everything you hear is true. Natives have a salty secret!"], pt: "Nem tudo o que você ouve é verdade. Os nativos têm um segredo salgado!"},
+        {ex: "Take it with a grain of salt.", pt: "Leve isso com um pé atrás."},
+        {ex: "I heard it through the grapevine.", pt: "Fiquei sabendo por aí."},
+        {tip: "💡 <b>With a grain of salt</b> = desconfiando um pouco. <b>Through the grapevine</b> = pelo boca a boca, sem fonte oficial."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Maya", "Leo says he met a famous actor."], ["Você", "I'd take that with a grain of salt."]], prompt: "O que você quis dizer?",
+       options: ["Que é melhor não acreditar totalmente", "Que o Leo cozinha bem", "Que o ator é simpático"], answer: 0,
+       explain: "<b>With a grain of salt</b> = com um pé atrás."},
+      {type: "choice", kind: "Expressão secreta", dialog: [["Leo", "How do you know they're getting married?"], ["Maya", "I heard it through the grapevine."]], prompt: "Como a Maya ficou sabendo?",
+       options: ["Pelo boca a boca", "Pelos próprios noivos", "Numa plantação de uvas"], answer: 0,
+       explain: "<b>Through the grapevine</b> = ouvi por aí."},
+      {type: "build", kind: "Expressão secreta", situation: "Um amigo leu um boato num site duvidoso.", prompt: "Monte: “Leve isso com um pé atrás.”",
+       words: ["Take", "it", "with", "a", "grain", "of", "salt.", "sugar.", "foot"], answer: "Take it with a grain of salt.",
+       explain: "Em português é um pé atrás. Em inglês, um grão de <b>sal</b>."}
+    ]
+  },
+  {
+    id: "b12c1", block: "b12", after: "b12p4", prize: "gradCap",
+    title: "Agree to disagree", pt: "Cada um com a sua opinião",
+    reading: [
+        {say: ["@", "The last secret! How to end a debate and stay friends."], pt: "O último segredo! Como encerrar um debate e continuar amigos."},
+        {ex: "Let's agree to disagree.", pt: "Cada um fica com a sua opinião."},
+        {ex: "At the end of the day, we want the same thing.", pt: "No fim das contas, queremos a mesma coisa."},
+        {tip: "💡 <b>At the end of the day</b> quase nunca é “no fim do dia”: é “no fim das contas”, o que realmente importa."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Leo", "Pineapple on pizza is great!"], ["Maya", "Never! Let's agree to disagree."]], prompt: "O que a Maya propôs?",
+       options: ["Encerrar a discussão, cada um com a sua opinião", "Concordar com o Leo", "Brigar até alguém vencer"], answer: 0,
+       explain: "<b>Agree to disagree</b> = aceitar que não vamos concordar."},
+      {type: "choice", kind: "Expressão secreta", dialog: [["Maya", "At the end of the day, it's your decision."]], prompt: "O que a Maya quis dizer?",
+       options: ["Que, no fim das contas, quem decide é você", "Que você decide à noite", "Que já é tarde para decidir"], answer: 0,
+       explain: "<b>At the end of the day</b> = no fim das contas."},
+      {type: "build", kind: "Expressão secreta", situation: "O debate não vai chegar a lugar nenhum.", prompt: "Monte: “Vamos aceitar que discordamos.”",
+       words: ["Let's", "agree", "to", "disagree.", "with", "disagreeing."], answer: "Let's agree to disagree.",
+       explain: "Depois de <b>agree to</b>, verbo normal: <b>disagree</b>."}
     ]
   }
 ];
