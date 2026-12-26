@@ -3,7 +3,8 @@
    8 questões por missão; 6 certas levam o mascote até a bandeira.
    Tema dominado = 4 questões diferentes do tema certas na última vez em que apareceram. Se errar, cai.
    A patente vem dos temas dominados, não do XP. Temas fracos são sorteados mais vezes.
-   Progresso em S.missao = {tema:{q:{índice:1 certa | 0 errada}, last:[índices recentes]}}.
+   Revisão: tema dominado volta depois de 3, 7, 21 e 60 dias (due e gap). Tema errado no Modo Prova volta logo (flag).
+   Progresso em S.missao = {tema:{q:{índice:1 certa | 0 errada}, last:[índices recentes], due:"aaaa-mm-dd", gap:dias, flag:1}}.
    ========================================================= */
 const MS_LEN = 8, MS_NEED = 6, MS_MASTER = 4, MS_THEME_XP = 10;
 const MS_BY = Object.fromEntries(MISSAO.map(m=>[m.id, m]));
@@ -12,6 +13,11 @@ const msRight = id => Object.values((S.missao[id]||{}).q||{}).filter(Boolean).le
 const msMastered = id => msRight(id)>=MS_MASTER;
 const msCount = () => MISSAO.filter(m=>msMastered(m.id)).length;
 const rankAt = n => RANKS.filter(r=>n>=r[0]).pop();
+const MS_GAPS = [3,7,21,60], MS_REV_MAX = 3;
+const inDays = n => dayStr(new Date(Date.now()+n*864e5));
+const msDue = id => { const st=S.missao[id]||{}; return msMastered(id) && !!st.due && st.due<=dayStr(); };
+const msDueList = () => MISSAO.filter(m=>msDue(m.id));
+function msFlag(id){ const st=S.missao[id]=S.missao[id]||{q:{}, last:[]}; st.flag=1; }
 const msStrip = w => w.replace(/[.,!?;:]/g,"");
 /* frase certa de cada questão, para mostrar e ler em voz alta */
 function msFixed(q){
@@ -20,7 +26,7 @@ function msFixed(q){
   const out=q[1].split(" ").map(w=>msStrip(w)===q[2] ? (q[3]==="—" ? "" : w.replace(q[2],q[3])) : w).filter(Boolean).join(" ");
   return out[0].toUpperCase()+out.slice(1);
 }
-/* sorteio: temas fracos pesam mais; nos níveis de cima entram 2 questões de revisão dos níveis anteriores */
+/* sorteio: primeiro até 3 temas para rever (vencidos ou errados na prova); temas fracos pesam mais; nos níveis de cima entram 2 questões de revisão dos níveis anteriores */
 function msPick(lv){
   const li=GAME_LEVELS.findIndex(x=>x.id===lv), lvOf=m=>GAME_LEVELS.findIndex(x=>x.id===m.lv);
   const draw=(list,n)=>{ const out=[]; let bag=[];
@@ -28,7 +34,9 @@ function msPick(lv){
       if(!bag.length) bag=list.map(m=>({m, k:Math.random()/(1+Math.max(0,MS_MASTER-msRight(m.id)))})).sort((a,b)=>a.k-b.k).map(x=>x.m);
       out.push(bag.shift()); }
     return out; };
-  const old=MISSAO.filter(m=>lvOf(m)<li), themes=draw(MISSAO.filter(m=>m.lv===lv), MS_LEN-(old.length?2:0)).concat(old.length?draw(old,2):[]);
+  const rev=shuffle(MISSAO.filter(m=>msDue(m.id) || ((S.missao[m.id]||{}).flag && lvOf(m)<=li))).slice(0,MS_REV_MAX);
+  const rest=m=>!rev.includes(m), old=MISSAO.filter(m=>lvOf(m)<li && rest(m)), nOld=old.length?Math.max(0,2-rev.length):0;
+  const themes=rev.concat(draw(MISSAO.filter(m=>m.lv===lv && rest(m)), MS_LEN-rev.length-nOld), nOld?draw(old,nOld):[]);
   const used=new Set();
   return shuffle(themes).map(m=>{ const st=S.missao[m.id]||{}, last=st.last||[];
     /* primeiro as nunca vistas, depois as erradas, depois as certas mais antigas */
@@ -36,8 +44,13 @@ function msPick(lv){
     const i=m.q.map((_,i)=>i).filter(i=>!used.has(m.id+i)).sort((a,b)=>score(a)-score(b))[0]; used.add(m.id+i); return [m.id,i]; });
 }
 function msSave(id, i, ok){
-  const st=S.missao[id]=S.missao[id]||{q:{}, last:[]}, was=msMastered(id);
-  st.q[i]=ok?1:0; st.last=st.last.filter(x=>x!==i).concat(i).slice(-3); persist();
+  const st=S.missao[id]=S.missao[id]||{q:{}, last:[]}, was=msMastered(id), due=msDue(id);
+  if(ok) delete st.flag;
+  st.q[i]=ok?1:0; st.last=st.last.filter(x=>x!==i).concat(i).slice(-3);
+  if(!msMastered(id)){ delete st.due; delete st.gap; }
+  else if(!st.due || (due && !ok)){ st.gap=MS_GAPS[0]; st.due=inDays(st.gap); }
+  else if(due){ st.gap=MS_GAPS[Math.min(MS_GAPS.indexOf(st.gap)+1, MS_GAPS.length-1)]; st.due=inDays(st.gap); }       // lembrou depois de dias: espera mais
+  persist();
   return !was && msMastered(id);
 }
 function startMissao(lv){ G={game:"missao", lv, picks:msPick(lv), k:0, ok:0, n:0, res:[], news:[]}; missaoIntro(); }
@@ -53,9 +66,9 @@ function missaoIntro(){
   app.innerHTML=`<div class="screen"><div class="top"><button class="x" id="quit" aria-label="Sair">✕</button><div class="bar"><i style="width:0%"></i></div><div class="qcount">0/${G.picks.length}</div></div>
     <div class="end" style="padding-top:8px">${mbox("excited")}<h2>Missão Sargento</h2><div class="sub">${lv.name} · ${MS_LEN} questões · acerte ${MS_NEED} para chegar à bandeira</div>
       <div class="bubble">Ready for the mission? Let's march!<small>Pronto para a missão? Vamos marchar!</small></div>
-      ${rankHTML()}
+      ${rankHTML()}${msDueList().length?`<div class="newach"><b>🔁 Revisão: ${msDueList().length} tema${msDueList().length>1?"s":""}</b>Já faz alguns dias. Vamos ver se você ainda lembra?</div>`:""}
       <div class="themes">${MISSAO.filter(m=>m.lv===G.lv).map(m=>`<span class="${msMastered(m.id)?"on":""}">${msMastered(m.id)?"✓ ":""}${esc(m.t)} ${Math.min(msRight(m.id),MS_MASTER)}/${MS_MASTER}</span>`).join("")}</div>
-      <div class="tip" style="text-align:left;margin-top:14px">💡 Um tema fica dominado quando você acerta ${MS_MASTER} questões diferentes dele.</div>
+      <div class="tip" style="text-align:left;margin-top:14px">💡 Um tema fica dominado quando você acerta ${MS_MASTER} questões diferentes dele. Depois de alguns dias, ele volta para revisão.</div>
     </div><div class="foot"><button class="btn" id="go">Começar a missão</button></div></div>`;
   document.getElementById("quit").onclick=quitGame; keepMatch("G");
   document.getElementById("go").onclick=()=>{ sfx.tap(); missaoQ(); };
