@@ -498,6 +498,11 @@
 /*BLOCK6*/
 
 /*BLOCK7*/
+/*BLOCK8*/
+/*BLOCK9*/
+/*BLOCK10*/
+/*BLOCK11*/
+/*BLOCK12*/
 
 /*CHALLENGES*/
 
@@ -524,7 +529,7 @@ const EN_TIPS = [
    Cada idioma tem os seus blocos, dicas e voz. O jogador pode estudar mais de um:
    o XP de todos soma no total (S.xp) e fica separado por idioma em S.xpBy (para o ranking). */
 const COURSES = {
-  en: {id:"en", flag:"🇺🇸", name:"Inglês", native:"English", lang:"en-US", blocks:[BLOCK1, BLOCK2, BLOCK3, BLOCK4, BLOCK5, BLOCK6, BLOCK7], upcoming:UPCOMING, tips:EN_TIPS},
+  en: {id:"en", flag:"🇺🇸", name:"Inglês", native:"English", lang:"en-US", blocks:[BLOCK1, BLOCK2, BLOCK3, BLOCK4, BLOCK5, BLOCK6, BLOCK7, BLOCK8, BLOCK9, BLOCK10, BLOCK11, BLOCK12], upcoming:UPCOMING, tips:EN_TIPS},
   de: {id:"de", flag:"🇩🇪", name:"Alemão", native:"Deutsch", lang:"de-DE", blocks:[DE_BLOCK1], upcoming:DE_UPCOMING, tips:DE_TIPS, msgs:DE_MSGS}
 };
 /* liberação por data: o bloco só fica disponível para os jogadores a partir deste dia (data do aparelho).
@@ -766,6 +771,11 @@ const ACH = [
   {id:"b5",     e:"🩺", t:"Feeling Unwell",      d:"Conclua o Bloco 5",           ok:()=>BLOCK5.phases.every(p=>done(p.id))},
   {id:"b6",     e:"💼", t:"At Work",             d:"Conclua o Bloco 6",           ok:()=>BLOCK6.phases.every(p=>done(p.id))},
   {id:"b7",     e:"🗣️", t:"Real Opinions",       d:"Conclua o Bloco 7",           ok:()=>BLOCK7.phases.every(p=>done(p.id))},
+  {id:"b8", e:"📸", t:"Life Stories", d:"Conclua o Bloco 8", ok:()=>BLOCK8.phases.every(p=>done(p.id))},
+  {id:"b9", e:"🗓️", t:"Plans and Chances", d:"Conclua o Bloco 9", ok:()=>BLOCK9.phases.every(p=>done(p.id))},
+  {id:"b10", e:"🤔", t:"What If?", d:"Conclua o Bloco 10", ok:()=>BLOCK10.phases.every(p=>done(p.id))},
+  {id:"b11", e:"📰", t:"Did You Hear?", d:"Conclua o Bloco 11", ok:()=>BLOCK11.phases.every(p=>done(p.id))},
+  {id:"b12", e:"🎤", t:"Make Your Case", d:"Conclua o Bloco 12", ok:()=>BLOCK12.phases.every(p=>done(p.id))},
   {id:"de1",    e:"🇩🇪", t:"Erste Gespräche",     d:"Conclua o Bloco 1 de alemão", ok:()=>DE_BLOCK1.phases.every(p=>done(p.id))},
   {id:"poly",   e:"🌍", t:"Poliglota",           d:"Conclua fases em 2 idiomas",  ok:()=>Object.values(COURSES).filter(co=>co.blocks.some(b=>b.phases.some(p=>done(p.id)))).length>=2},
   {id:"gift",   e:"🎁", t:"Presente aberto",     d:"Vença um desafio surpresa",   ok:()=>Object.values(S.challenges).some(x=>x && x.won)},

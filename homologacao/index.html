@@ -907,6 +907,25 @@ const MascotArt = (()=>{
     roundGlasses: (ch,c,accent)=>{ const [[x1,y1],[x2,y2]]=ch.eyes, e=ch.er, y=(y1+y2)/2, R=e*1.35;
       return `<g class="acc" fill="none" stroke="#3B2A1E" stroke-width="2.6"><circle cx="${x1}" cy="${y}" r="${R}" fill="#FFFFFF" fill-opacity=".12"/><circle cx="${x2}" cy="${y}" r="${R}" fill="#FFFFFF" fill-opacity=".12"/>
         <path d="M${x1+R} ${y} Q${(x1+x2)/2} ${y-e*.6} ${x2-R} ${y}"/><path d="M${x1-R} ${y-e*.2} L${x1-R-e*.6} ${y-e*.4} M${x2+R} ${y-e*.2} L${x2+R+e*.6} ${y-e*.4}" stroke-linecap="round"/></g>`; },
+    cowboyHat: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})" stroke="${INK}" stroke-width="2" stroke-linejoin="round">
+      <path d="M${x-15} ${y+4} Q${x-15} ${y-17} ${x-7} ${y-17} Q${x} ${y-12} ${x+7} ${y-17} Q${x+15} ${y-17} ${x+15} ${y+4} Z" fill="#A8693A"/>
+      <path d="M${x-15} ${y-2} Q${x} ${y+3} ${x+15} ${y-2} L${x+15} ${y+4} Q${x} ${y+8} ${x-15} ${y+4} Z" fill="#5C3318"/>
+      <path d="M${x-30} ${y-3} Q${x-24} ${y+9} ${x} ${y+8} Q${x+24} ${y+9} ${x+30} ${y-3} Q${x+27} ${y+14} ${x} ${y+14} Q${x-27} ${y+14} ${x-30} ${y-3} Z" fill="#A8693A"/></g>`; },
+    wizardHat: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})" stroke="${INK}" stroke-width="2" stroke-linejoin="round">
+      <path d="M${x-16} ${y+6} L${x+2} ${y-32} Q${x+7} ${y-34} ${x+11} ${y-28} L${x+16} ${y+6} Z" fill="#4B3C8F"/>
+      <ellipse cx="${x}" cy="${y+7}" rx="26" ry="6" fill="#4B3C8F"/>
+      <g fill="#F2C14E" stroke="none"><circle cx="${x-4}" cy="${y-4}" r="2.4"/><circle cx="${x+6}" cy="${y-10}" r="1.8"/><circle cx="${x+3}" cy="${y-20}" r="1.6"/><circle cx="${x+9}" cy="${y+1}" r="1.6"/></g></g>`; },
+    heartGlasses: (ch,c,accent)=>{ const [[x1,y1],[x2,y2]]=ch.eyes, e=ch.er, y=(y1+y2)/2, s=e*1.55;
+      const heart=cx=>`<path d="M${cx} ${y+s} C${cx-s*1.7} ${y-s*.1} ${cx-s*.9} ${y-s*1.2} ${cx} ${y-s*.45} C${cx+s*.9} ${y-s*1.2} ${cx+s*1.7} ${y-s*.1} ${cx} ${y+s} Z" fill="#E2557B" fill-opacity=".45" stroke="#B02E55" stroke-width="2.4" stroke-linejoin="round"/>`;
+      return `<g class="acc">${heart(x1)}${heart(x2)}<path d="M${x1+s*.8} ${y-s*.3} Q${(x1+x2)/2} ${y-s*.7} ${x2-s*.8} ${y-s*.3}" stroke="#B02E55" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`; },
+    fedora: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r-5} ${x} ${y})" stroke="${INK}" stroke-width="2" stroke-linejoin="round">
+      <path d="M${x-16} ${y+4} L${x-13} ${y-14} Q${x-5} ${y-19} ${x} ${y-14} Q${x+6} ${y-19} ${x+13} ${y-13} L${x+16} ${y+4} Z" fill="#6B6F78"/>
+      <path d="M${x-16} ${y-3} L${x+16} ${y-3} L${x+16} ${y+4} L${x-16} ${y+4} Z" fill="#2B2D33"/>
+      <path d="M${x-27} ${y+6} Q${x} ${y-1} ${x+27} ${y+5} Q${x+22} ${y+12} ${x} ${y+11} Q${x-22} ${y+13} ${x-27} ${y+6} Z" fill="#6B6F78"/></g>`; },
+    gradCap: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r} ${x} ${y})" stroke="${INK}" stroke-width="2" stroke-linejoin="round">
+      <path d="M${x-15} ${y-4} L${x-15} ${y+7} Q${x} ${y+13} ${x+15} ${y+7} L${x+15} ${y-4} Z" fill="#2B2D33"/>
+      <path d="M${x} ${y-17} L${x+29} ${y-6} L${x} ${y+4} L${x-29} ${y-6} Z" fill="#3B3F4A"/>
+      <path d="M${x} ${y-7} L${x+22} ${y-3} L${x+22} ${y+9}" stroke="#F2C14E" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="${x+22}" cy="${y+12}" r="3.2" fill="#F2C14E" stroke-width="1.4"/></g>`; },
     beret: (ch,c,accent)=>{ const [x,y,r]=ch.hat; return `<g class="acc" transform="rotate(${r-12} ${x} ${y})">
       <path d="M${x-20} ${y+4} Q${x-24} ${y-12} ${x} ${y-13} Q${x+26} ${y-12} ${x+22} ${y+3} Q${x} ${y+9} ${x-20} ${y+4} Z" fill="#B23A48" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M${x-12} ${y-6} Q${x-4} ${y-10} ${x+6} ${y-9}" stroke="#fff" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"/>
@@ -918,7 +937,7 @@ const MascotArt = (()=>{
         <path d="M${x1+w/2} ${y-h*.18} Q${(x1+x2)/2} ${y-h*.42} ${x2-w/2} ${y-h*.18}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
         <path d="M${x1-w/2} ${y-h*.2} L${x1-w/2-e*.7} ${y-h*.32}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x2+w/2} ${y-h*.2} L${x2+w/2+e*.7} ${y-h*.32}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></g>`; }
   };
-  const HEAD_ITEMS = ["partyHat","crown","cap","flower","chefHat","tyrolean","beanie","pilotCap","headband","starClip","headphones","beret"];
+  const HEAD_ITEMS = ["partyHat","crown","cap","flower","chefHat","tyrolean","beanie","pilotCap","headband","starClip","headphones","beret","cowboyHat","wizardHat","fedora","gradCap"];
   /* visuais especiais: trocam as cores do mascote */
   const SKINS = {golden: {body:"#E9B744", belly:"#FFF3CC", line:"#86600F", extra:"#C9922A"},
                  silver: {body:"#B8C1CC", belly:"#F1F4F8", line:"#5B6573", extra:"#8E99A8"}};
@@ -1949,6 +1968,773 @@ const BLOCK7 = {
   ]
 };
 
+/* =========================================================
+   BLOCO 8 — LIFE STORIES (Intermediário · B1)
+   Present perfect x passado simples, for/since, used to e past continuous. Mesmo formato do Bloco 1.
+   ========================================================= */
+const BLOCK8 = {
+  id: "b8", title: "Life Stories", pt: "Experiências e lembranças", level: "Intermediário · B1", emoji: "📸",
+  goal: "Falar do que você já viveu, há quanto tempo faz as coisas e de como era a sua vida antes.",
+  doneMsg: "Agora você consegue contar experiências, dizer há quanto tempo faz algo e lembrar de como as coisas eram em inglês.",
+  phases: [
+    {
+      id: "b8p1", title: "Have You Ever…?", pt: "Você já…?", emoji: "🌍",
+      goal: "Perguntar e contar experiências de vida",
+      reading: [
+        {say: ["@", "Have you ever done something crazy? Tell me!"], pt: "Você já fez alguma loucura? Me conta!"},
+        {dialog: [["Maya", "Have you ever been to the Amazon?"], ["Leo", "Yes, I have. I went there in 2022."], ["Maya", "Lucky you! I've never been there."]]},
+        {ex: "Have you ever tried sushi?", pt: "Você já experimentou sushi?"},
+        {ex: "I've never seen snow.", pt: "Eu nunca vi neve."},
+        {ex: "I've been to Chile twice.", pt: "Já fui ao Chile duas vezes."},
+        {ex: "I went there last year.", pt: "Fui lá no ano passado."},
+        {tip: "💡 Experiência sem dizer quando: <b>I've been to Chile.</b> Quando a data aparece, muda para o passado simples: <b>I went to Chile in 2022.</b>"},
+        {tip: "💡 <b>Ever</b> = alguma vez, em perguntas. <b>Never</b> = nunca. Os dois ficam antes do verbo principal."}
+      ],
+      questions: [
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "Have you ever ___ a horse?",
+         options: ["ridden", "rode", "ride"], answer: 0,
+         explain: "Depois de <b>have</b> vem a 3ª forma: ride, rode, <b>ridden</b>."},
+        {type: "choice", kind: "Encontre o erro", prompt: "Qual frase está correta?",
+         options: ["I went to Peru in 2023.", "I've been to Peru in 2023.", "I have went to Peru in 2023."], answer: 0,
+         explain: "Com data fechada (in 2023), use o passado simples: <b>I went</b>."},
+        {type: "build", kind: "Monte a frase", situation: "Perguntam se você já andou de avião.",
+         prompt: "Monte: “Eu nunca andei de avião.”", words: ["I've", "never", "been", "on", "a", "plane.", "ever", "went"],
+         answer: "I've never been on a plane.",
+         explain: "<b>I've never been…</b> = nunca estive. “Andar de avião” aqui é <b>be on a plane</b>."},
+        {type: "choice", kind: "Continue a conversa", dialog: [["Leo", "Have you ever eaten Thai food?"]],
+         prompt: "Você comeu ontem. O que responde?",
+         options: ["Yes, I have. I ate it yesterday!", "Yes, I have eaten it yesterday!", "Yes, I did ever."], answer: 0,
+         explain: "Primeiro a experiência (<b>I have</b>). Com <i>yesterday</i>, vira passado simples: <b>I ate</b>."}
+      ]
+    },
+    {
+      id: "b8p2", title: "How Long?", pt: "Há quanto tempo?", emoji: "⏳",
+      goal: "Dizer há quanto tempo você faz algo",
+      reading: [
+        {say: ["@", "How long have we been friends? Feels like forever!"], pt: "Há quanto tempo somos amigos? Parece uma eternidade!"},
+        {ex: "How long have you lived here?", pt: "Há quanto tempo você mora aqui?"},
+        {ex: "I've lived here for five years.", pt: "Moro aqui há cinco anos."},
+        {ex: "I've worked there since 2020.", pt: "Trabalho lá desde 2020."},
+        {ex: "I've been studying English for a while.", pt: "Estou estudando inglês há um tempo."},
+        {ex: "We've known each other since school.", pt: "A gente se conhece desde a escola."},
+        {tip: "💡 Em português é “moro aqui <b>há</b> 5 anos”, no presente. Em inglês é <b>I've lived here for 5 years</b>. <i>I live here for 5 years</i> é erro comum."},
+        {tip: "💡 <b>For</b> = duração (for two weeks). <b>Since</b> = ponto de partida (since Monday)."}
+      ],
+      questions: [
+        {type: "choice", kind: "Tradução", prompt: "Como se diz “Trabalho aqui há três anos.”?",
+         options: ["I've worked here for three years.", "I work here for three years.", "I've worked here since three years."], answer: 0,
+         explain: "Começou antes e continua: <b>I've worked</b>. Duração: <b>for</b>."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "She's been waiting ___ nine o'clock.",
+         options: ["since", "for", "from"], answer: 0,
+         explain: "Nove horas é o ponto de partida: <b>since</b>."},
+        {type: "match", kind: "Associe", prompt: "Ligue cada expressão ao significado",
+         pairs: [["for two hours", "há duas horas"], ["since last night", "desde ontem à noite"], ["for ages", "há séculos"], ["since I was ten", "desde os dez anos"]],
+         explain: "<b>For</b> + duração. <b>Since</b> + quando começou."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Maya", "Your English is good! How long have you been studying?"]],
+         prompt: "Responda: “Estou estudando há seis meses.”", words: ["I've", "been", "studying", "for", "six", "months.", "since", "study"],
+         answer: "I've been studying for six months.",
+         explain: "<b>I've been + -ing</b> destaca que a ação continua."}
+      ]
+    },
+    {
+      id: "b8p3", title: "When I Was a Kid", pt: "Quando eu era criança", emoji: "🧒",
+      goal: "Contar hábitos do passado que mudaram",
+      reading: [
+        {say: ["@", "I used to be afraid of the dark. Not anymore! Well… almost."], pt: "Eu tinha medo do escuro. Não mais! Bom… quase."},
+        {ex: "I used to play in the street.", pt: "Eu costumava brincar na rua."},
+        {ex: "I didn't use to like vegetables.", pt: "Eu não gostava de legumes."},
+        {ex: "Did you use to have long hair?", pt: "Você tinha cabelo comprido?"},
+        {ex: "I don't do that anymore.", pt: "Não faço mais isso."},
+        {ex: "Things have changed a lot.", pt: "As coisas mudaram muito."},
+        {tip: "💡 <b>Used to</b> = fazia antes e não faz mais. É o nosso “eu jogava, eu morava”. Com <i>did</i>, o D some: <b>didn't use to</b>."},
+        {tip: "💡 Não confunda: <b>I used to wake up early</b> (acordava antes, hoje não). <b>I'm used to waking up early</b> (estou acostumado)."}
+      ],
+      questions: [
+        {type: "choice", kind: "Interprete", dialog: [["Leo", "I used to smoke."]],
+         prompt: "O que o Leo quis dizer?",
+         options: ["Que fumava, mas parou", "Que está acostumado a fumar", "Que fuma de vez em quando"], answer: 0,
+         explain: "<b>Used to</b> mostra um hábito que ficou no passado."},
+        {type: "choice", kind: "Encontre o erro", prompt: "Qual frase está correta?",
+         options: ["I didn't use to like coffee.", "I didn't used to liked coffee.", "I don't used to like coffee."], answer: 0,
+         explain: "O <b>did</b> já marca o passado: <b>didn't use to</b> + verbo normal."},
+        {type: "build", kind: "Monte a frase", situation: "Você está mostrando a casa da sua infância.",
+         prompt: "Monte: “Eu morava aqui.”", words: ["I", "used", "to", "live", "here.", "lived", "am"],
+         answer: "I used to live here.",
+         explain: "<b>I used to live here</b> = morava aqui, e hoje não moro mais."},
+        {type: "choice", kind: "Situação", situation: "Hoje você acorda às 5h e já não acha difícil.",
+         prompt: "O que você diz?",
+         options: ["I'm used to waking up early.", "I used to wake up early.", "I use to wake up early."], answer: 0,
+         explain: "Estar acostumado: <b>I'm used to</b> + verbo com -ing."}
+      ]
+    },
+    {
+      id: "b8p4", title: "What Were You Doing?", pt: "O que você estava fazendo?", emoji: "🎬",
+      goal: "Montar a cena de uma história",
+      reading: [
+        {say: ["@", "I was sleeping when the phone rang. True story!"], pt: "Eu estava dormindo quando o telefone tocou. História real!"},
+        {ex: "What were you doing at eight?", pt: "O que você estava fazendo às oito?"},
+        {ex: "I was cooking when you called.", pt: "Eu estava cozinhando quando você ligou."},
+        {ex: "While I was driving, it started to snow.", pt: "Enquanto eu dirigia, começou a nevar."},
+        {ex: "By the time I got there, they had left.", pt: "Quando cheguei lá, eles já tinham saído."},
+        {ex: "I couldn't believe my eyes.", pt: "Eu não acreditei no que vi."},
+        {tip: "💡 A cena de fundo vai com <b>was/were + -ing</b>. O que acontece de repente vai no passado simples: <b>I was cooking when you called.</b>"},
+        {tip: "💡 <b>Had</b> + 3ª forma mostra o que veio antes: primeiro eles saíram (<b>had left</b>), depois eu cheguei."}
+      ],
+      questions: [
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "I ___ TV when the lights went out.",
+         options: ["was watching", "watched", "am watching"], answer: 0,
+         explain: "Era a cena em andamento: <b>was watching</b>. A luz acabar foi a interrupção."},
+        {type: "choice", kind: "Interprete", dialog: [["Maya", "When I got to the station, the train had already left."]],
+         prompt: "O que aconteceu com a Maya?",
+         options: ["Ela perdeu o trem", "Ela saiu antes do trem", "Ela viu o trem chegar"], answer: 0,
+         explain: "O trem saiu primeiro (<b>had left</b>). Quando ela chegou, já era tarde."},
+        {type: "build", kind: "Monte a frase", situation: "Você explica por que não atendeu o telefone.",
+         prompt: "Monte: “Eu estava tomando banho quando você ligou.”", words: ["I", "was", "taking", "a", "shower", "when", "you", "called.", "took", "were"],
+         answer: "I was taking a shower when you called.",
+         explain: "<b>Take a shower</b> = tomar banho. Em andamento: <b>was taking</b>."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "___ I was walking home, I found this ring.",
+         options: ["While", "During", "By"], answer: 0,
+         explain: "<b>While</b> + frase com verbo. <b>During</b> + substantivo: <i>during the walk</i>."}
+      ]
+    },
+    {
+      id: "b8p5", title: "Let's Talk!", pt: "Vamos conversar!", emoji: "💬",
+      goal: "Reencontrar alguém e contar o que mudou na sua vida",
+      reading: [
+        {say: ["@", "You meet Maya after five years. So much to tell!"], pt: "Você reencontra a Maya depois de cinco anos. Tanta coisa para contar!"},
+        {dialog: [["Maya", "Is that you? I haven't seen you for ages!"], ["Você", "Maya! How have you been?"], ["Maya", "Great! I've been living in Porto since 2022. And you?"], ["Você", "I used to work at a shop, but now I'm studying design."], ["Maya", "No way! What happened?"], ["Você", "I was looking for a new job when a friend showed me a course. I've loved it ever since."]]},
+        {tip: "💡 A conversa junta tudo: <b>haven't seen you for ages</b> (não te vejo há séculos), <b>since 2022</b>, <b>used to work</b> e <b>was looking… when</b>."}
+      ],
+      questions: [
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Maya", "I've been living in Porto since 2022."]],
+         prompt: "O que dá para concluir?", options: ["Ela ainda mora no Porto", "Ela morou no Porto em 2022 e saiu", "Ela vai se mudar para o Porto"], answer: 0,
+         explain: "<b>I've been living… since</b> = começou em 2022 e continua."},
+        {type: "choice", kind: "Continue a conversa", dialog: [["Maya", "I haven't seen you for ages! How have you been?"]],
+         prompt: "O que você responde?", options: ["I've been great, thanks! And you?", "I'm have 25 years.", "I was been good."], answer: 0,
+         explain: "<b>How have you been?</b> pergunta como você tem passado: <b>I've been great.</b>"},
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Você", "I used to work at a shop, but now I'm studying design."], ["Maya", "No way! What happened?"]],
+         prompt: "Aqui, “No way!” mostra", options: ["surpresa", "uma proibição", "que ela não quer ouvir"], answer: 0,
+         explain: "<b>No way!</b> pode ser “de jeito nenhum” ou, como aqui, “não acredito!”."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Maya", "When did you start liking design?"]],
+         prompt: "Responda: “Eu desenhava muito quando era criança.”", words: ["I", "used", "to", "draw", "a", "lot", "when", "I", "was", "a", "kid.", "drew", "have"],
+         answer: "I used to draw a lot when I was a kid.",
+         explain: "Hábito do passado: <b>used to draw</b>. <b>When I was a kid</b> = quando eu era criança."}
+      ]
+    }
+  ]
+};
+
+/* =========================================================
+   BLOCO 9 — PLANS AND CHANCES (Intermediário · B1)
+   Formas de futuro, remarcar, 1ª condicional e probabilidade. Mesmo formato do Bloco 1.
+   ========================================================= */
+const BLOCK9 = {
+  id: "b9", title: "Plans and Chances", pt: "Planos, imprevistos e probabilidades", level: "Intermediário · B1", emoji: "🗓️",
+  goal: "Combinar e remarcar planos, falar de condições e dizer o que é provável.",
+  doneMsg: "Agora você consegue combinar planos, remarcar com educação, falar de condições e dizer o quanto algo é provável em inglês.",
+  phases: [
+    {
+      id: "b9p1", title: "Making Plans", pt: "Fazendo planos", emoji: "🎉",
+      goal: "Convidar alguém e combinar os detalhes",
+      reading: [
+        {say: ["@", "Are you free on Saturday? I have an idea!"], pt: "Você está livre no sábado? Tive uma ideia!"},
+        {dialog: [["Leo", "Are you doing anything on Saturday?"], ["Maya", "Not really. Why?"], ["Leo", "We're having a barbecue. Do you want to come?"], ["Maya", "Sounds great! I'll bring dessert."]]},
+        {ex: "Are you doing anything tonight?", pt: "Você vai fazer alguma coisa hoje à noite?"},
+        {ex: "I'm meeting some friends at seven.", pt: "Vou encontrar uns amigos às sete."},
+        {ex: "I'm going to look for a new job.", pt: "Vou procurar um emprego novo."},
+        {ex: "I'll pick you up.", pt: "Eu passo para te buscar."},
+        {tip: "💡 Três futuros: já combinado = <b>I'm meeting</b>. Intenção = <b>I'm going to</b>. Decidido na hora, enquanto fala = <b>I'll</b>."}
+      ],
+      questions: [
+        {type: "choice", kind: "Situação", situation: "A campainha toca. Você se oferece para atender.",
+         prompt: "O que você diz?", options: ["I'll get it!", "I'm getting it tomorrow!", "I get it!"], answer: 0,
+         explain: "Decisão na hora: <b>I'll</b>. <i>I get it</i> quer dizer “entendi”."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "I can't tonight. ___ dinner with my boss. It's all booked.",
+         options: ["I'm having", "I'll have", "I've had"], answer: 0,
+         explain: "Compromisso já marcado: <b>I'm having dinner</b>."},
+        {type: "choice", kind: "Interprete", dialog: [["Leo", "Are you doing anything on Friday?"]],
+         prompt: "O que o Leo provavelmente quer?", options: ["Fazer um convite", "Saber sua profissão", "Reclamar de sexta-feira"], answer: 0,
+         explain: "<b>Are you doing anything…?</b> costuma vir antes de um convite."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Leo", "We're having a barbecue. Do you want to come?"]],
+         prompt: "Responda: “Parece ótimo! Vou levar as bebidas.”", words: ["Sounds", "great!", "I'll", "bring", "the", "drinks.", "take", "I'm"],
+         answer: "Sounds great! I'll bring the drinks.",
+         explain: "<b>Bring</b> = trazer/levar para onde a outra pessoa vai estar. Oferta na hora: <b>I'll</b>."}
+      ]
+    },
+    {
+      id: "b9p2", title: "Change of Plans", pt: "Mudança de planos", emoji: "🔄",
+      goal: "Cancelar ou remarcar sem ser grosseiro",
+      reading: [
+        {say: ["@", "Something came up! Let's learn how to reschedule."], pt: "Surgiu um imprevisto! Vamos aprender a remarcar."},
+        {ex: "Something came up.", pt: "Surgiu um imprevisto."},
+        {ex: "I'm afraid I can't make it.", pt: "Infelizmente não vou conseguir ir."},
+        {ex: "Can we push it back an hour?", pt: "Podemos atrasar uma hora?"},
+        {ex: "How about Thursday instead?", pt: "Que tal quinta, em vez disso?"},
+        {ex: "Let's reschedule.", pt: "Vamos remarcar."},
+        {tip: "💡 <b>Make it</b> = conseguir ir ou chegar. <b>I'm afraid</b> aqui não é medo: é “infelizmente”, para dar uma notícia ruim com educação."},
+        {tip: "💡 <b>Push back</b> = adiar. <b>Call off</b> = cancelar. <b>Put off</b> = deixar para depois."}
+      ],
+      questions: [
+        {type: "choice", kind: "Interprete", dialog: [["Maya", "I'm afraid I can't make it tonight."]],
+         prompt: "O que a Maya quis dizer?", options: ["Que não vai conseguir ir", "Que está com medo de sair", "Que não sabe fazer aquilo"], answer: 0,
+         explain: "<b>I'm afraid</b> = infelizmente. <b>Can't make it</b> = não consigo ir."},
+        {type: "match", kind: "Associe", prompt: "Ligue cada expressão ao significado",
+         pairs: [["call off", "cancelar"], ["push back", "adiar"], ["make it", "conseguir ir"], ["come up", "surgir"]],
+         explain: "São <i>phrasal verbs</i> e expressões que aparecem o tempo todo ao combinar coisas."},
+        {type: "choice", kind: "Situação", situation: "Você precisa remarcar a reunião de terça com um cliente.",
+         prompt: "Qual é a mensagem mais educada?",
+         options: ["I'm afraid something came up. How about Thursday instead?", "I can't Tuesday. Thursday.", "You need to change to Thursday."], answer: 0,
+         explain: "Explica, pede desculpa sem drama e já oferece outra opção."},
+        {type: "build", kind: "Monte a frase", situation: "Você está atrasado e quer mudar o horário.",
+         prompt: "Monte: “Podemos adiar meia hora?”", words: ["Can", "we", "push", "it", "back", "half", "an", "hour?", "off", "middle"],
+         answer: "Can we push it back half an hour?",
+         explain: "<b>Push it back</b> + tempo. <b>Half an hour</b> = meia hora."}
+      ]
+    },
+    {
+      id: "b9p3", title: "If It Rains…", pt: "Se chover…", emoji: "🌧️",
+      goal: "Falar do que vai acontecer dependendo da situação",
+      reading: [
+        {say: ["@", "If you finish this block, I'll dance for you!"], pt: "Se você terminar este bloco, eu danço para você!"},
+        {ex: "If it rains, we'll stay home.", pt: "Se chover, vamos ficar em casa."},
+        {ex: "I'll text you when I get there.", pt: "Te mando mensagem quando eu chegar lá."},
+        {ex: "Unless you hurry, you'll miss the bus.", pt: "Se você não correr, vai perder o ônibus."},
+        {ex: "What will you do if they say no?", pt: "O que você vai fazer se disserem não?"},
+        {ex: "As soon as I know, I'll tell you.", pt: "Assim que eu souber, te conto."},
+        {tip: "💡 Depois de <b>if, when, unless</b> e <b>as soon as</b>, use o presente, e não <i>will</i>: <b>when I get there</b>, nunca <i>when I will get there</i>."},
+        {tip: "💡 <b>Unless</b> = a menos que. Já traz o “não” dentro dele."}
+      ],
+      questions: [
+        {type: "choice", kind: "Encontre o erro", prompt: "Qual frase está correta?",
+         options: ["If it rains, we'll cancel the picnic.", "If it will rain, we'll cancel the picnic.", "If it rains, we cancelled the picnic."], answer: 0,
+         explain: "No lado do <b>if</b>, presente. No outro lado, <b>will</b>."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "I'll call you as soon as I ___ home.",
+         options: ["get", "will get", "got"], answer: 0,
+         explain: "Depois de <b>as soon as</b>, presente: <b>I get</b>."},
+        {type: "choice", kind: "Interprete", dialog: [["Leo", "I won't go unless you come with me."]],
+         prompt: "O que o Leo quis dizer?", options: ["Que só vai se você for junto", "Que não vai de jeito nenhum", "Que vai mesmo sem você"], answer: 0,
+         explain: "<b>Unless you come</b> = a menos que você venha."},
+        {type: "build", kind: "Monte a frase", situation: "Seu amigo está preocupado com a prova de amanhã.",
+         prompt: "Monte: “Se você estudar hoje, vai se sair bem.”", words: ["If", "you", "study", "today,", "you'll", "do", "well.", "will", "make"],
+         answer: "If you study today, you'll do well.",
+         explain: "<b>Do well</b> = se sair bem. É <i>do</i>, não <i>make</i>."}
+      ]
+    },
+    {
+      id: "b9p4", title: "It Might Happen", pt: "Pode acontecer", emoji: "🎲",
+      goal: "Dizer o quanto algo é provável",
+      reading: [
+        {say: ["@", "I might win the lottery. It's not very likely, but still!"], pt: "Pode ser que eu ganhe na loteria. Não é muito provável, mas vai que!"},
+        {ex: "I might be late.", pt: "Pode ser que eu me atrase."},
+        {ex: "She'll probably say yes.", pt: "Ela provavelmente vai dizer sim."},
+        {ex: "It's likely to rain.", pt: "É provável que chova."},
+        {ex: "There's a good chance we'll win.", pt: "Temos boa chance de ganhar."},
+        {ex: "I doubt it.", pt: "Duvido. / Acho difícil."},
+        {tip: "💡 Do mais certo ao menos certo: <b>definitely → probably → might → I doubt it</b>."},
+        {tip: "💡 <b>Probably</b> vem depois de <b>will</b> (<b>will probably</b>) e antes de <b>won't</b> (<b>probably won't</b>)."}
+      ],
+      questions: [
+        {type: "match", kind: "Associe", prompt: "Ligue cada frase ao grau de certeza",
+         pairs: [["He'll definitely come.", "com certeza vem"], ["He'll probably come.", "deve vir"], ["He might come.", "talvez venha"], ["I doubt he'll come.", "acho que não vem"]],
+         explain: "Do mais certo ao menos certo: <b>definitely, probably, might, I doubt</b>."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "I'm not sure yet, but I ___ change jobs next year.",
+         options: ["might", "will definitely", "might to"], answer: 0,
+         explain: "“Not sure yet” pede dúvida: <b>might</b>, sem <i>to</i>."},
+        {type: "choice", kind: "Tradução", prompt: "Como se diz “Ele provavelmente não vai vir.”?",
+         options: ["He probably won't come.", "He won't come probable.", "He doesn't probably come."], answer: 0,
+         explain: "Na negativa, <b>probably</b> vem antes de <b>won't</b>."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Maya", "Do you think we'll get tickets?"]],
+         prompt: "Responda: “Temos uma boa chance.”", words: ["There's", "a", "good", "chance.", "It's", "luck", "of"],
+         answer: "There's a good chance.",
+         explain: "<b>There's a good chance</b> = a chance é boa."}
+      ]
+    },
+    {
+      id: "b9p5", title: "Let's Talk!", pt: "Vamos conversar!", emoji: "💬",
+      goal: "Organizar uma viagem de fim de semana com imprevisto e plano B",
+      reading: [
+        {say: ["@", "A weekend at the beach! What could go wrong?"], pt: "Um fim de semana na praia! O que poderia dar errado?"},
+        {dialog: [["Leo", "So, are we still on for Saturday?"], ["Você", "Yes, but it might rain in the morning."], ["Leo", "If it rains, we'll go to the museum first."], ["Você", "Good idea. What time are we leaving?"], ["Leo", "Eight. Oh, wait, something came up at work. Can we push it back to ten?"], ["Você", "No problem. I'll let Maya know. She'll probably be happy to sleep in!"]]},
+        {tip: "💡 <b>Are we still on?</b> = continua de pé? <b>Let someone know</b> = avisar alguém. <b>Sleep in</b> = dormir até mais tarde."}
+      ],
+      questions: [
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Leo", "So, are we still on for Saturday?"]],
+         prompt: "O que o Leo quer saber?", options: ["Se o combinado de sábado continua de pé", "Se vocês estão online no sábado", "Se a luz estava ligada no sábado"], answer: 0,
+         explain: "<b>Are we still on?</b> confirma se o plano continua valendo."},
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Leo", "If it rains, we'll go to the museum first."], ["Leo", "Something came up at work. Can we push it back to ten?"]],
+         prompt: "Qual é o plano agora?", options: ["Sair às dez e, se chover, ir primeiro ao museu", "Cancelar tudo por causa da chuva", "Ir ao museu às oito"], answer: 0,
+         explain: "<b>Push it back to ten</b> = passar para as dez. O museu é o plano B."},
+        {type: "choice", kind: "Continue a conversa", dialog: [["Leo", "Can we push it back to ten?"]],
+         prompt: "Você concorda e vai avisar a Maya. O que diz?", options: ["No problem. I'll let Maya know.", "No problem. I'm knowing Maya.", "I doubt it. Maya is know."], answer: 0,
+         explain: "Decisão na hora: <b>I'll let Maya know</b> = vou avisar a Maya."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Leo", "What if the hotel is full?"]],
+         prompt: "Responda: “Se estiver cheio, a gente procura outro.”", words: ["If", "it's", "full,", "we'll", "find", "another", "one.", "will", "be"],
+         answer: "If it's full, we'll find another one.",
+         explain: "Presente no lado do <b>if</b> (<b>it's</b>) e <b>will</b> no outro (<b>we'll find</b>)."}
+      ]
+    }
+  ]
+};
+
+/* =========================================================
+   BLOCO 10 — WHAT IF? (Intermediário · B1+, ponte para o B2)
+   Conselhos, 2ª condicional, wish e resolver problemas. Mesmo formato do Bloco 1.
+   ========================================================= */
+const BLOCK10 = {
+  id: "b10", title: "What If?", pt: "Conselhos, sonhos e soluções", level: "Intermediário · B1+", emoji: "🤔",
+  goal: "Dar conselhos, imaginar situações, dizer o que você gostaria que fosse diferente e resolver problemas.",
+  doneMsg: "Agora você consegue aconselhar, imaginar situações, falar de desejos e discutir soluções em inglês.",
+  phases: [
+    {
+      id: "b10p1", title: "If I Were You", pt: "Se eu fosse você", emoji: "🧭",
+      goal: "Dar e pedir conselhos",
+      reading: [
+        {say: ["@", "If I were you, I'd take a deep breath and start!"], pt: "Se eu fosse você, respirava fundo e começava!"},
+        {ex: "What would you do?", pt: "O que você faria?"},
+        {ex: "If I were you, I'd talk to him.", pt: "Se eu fosse você, falaria com ele."},
+        {ex: "You'd better hurry.", pt: "É melhor você se apressar."},
+        {ex: "Have you thought about asking for help?", pt: "Já pensou em pedir ajuda?"},
+        {ex: "It might be a good idea to wait.", pt: "Talvez seja uma boa ideia esperar."},
+        {tip: "💡 <b>If I were you, I'd…</b> é o conselho clássico. <b>I'd</b> aqui é <b>I would</b> (eu faria)."},
+        {tip: "💡 <b>You'd better</b> é forte: “é melhor você…, senão…”. Para soar leve, use <b>Have you thought about…?</b>"}
+      ],
+      questions: [
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "If I ___ you, I'd accept the offer.",
+         options: ["were", "am", "would be"], answer: 0,
+         explain: "Situação imaginária: <b>If I were you</b>."},
+        {type: "choice", kind: "Situação", situation: "Uma colega está cansada demais. Você quer sugerir, com jeito, que ela tire férias.",
+         prompt: "Qual é a forma mais delicada?",
+         options: ["Have you thought about taking some time off?", "You'd better take a vacation!", "Take a vacation now."], answer: 0,
+         explain: "<b>Have you thought about + -ing?</b> sugere sem mandar. <b>Time off</b> = folga."},
+        {type: "choice", kind: "Encontre o erro", prompt: "Qual frase está correta?",
+         options: ["You'd better call her.", "You'd better to call her.", "You better calling her."], answer: 0,
+         explain: "<b>You'd better</b> + verbo sem <i>to</i>."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Leo", "My boss never listens to me. What would you do?"]],
+         prompt: "Responda: “Se eu fosse você, mandaria um e-mail.”", words: ["If", "I", "were", "you,", "I'd", "send", "an", "email.", "I'll", "am"],
+         answer: "If I were you, I'd send an email.",
+         explain: "<b>If I were you</b> pede <b>I'd</b> (I would), e não <i>I'll</i>."}
+      ]
+    },
+    {
+      id: "b10p2", title: "Dream Life", pt: "Vida dos sonhos", emoji: "🏝️",
+      goal: "Imaginar o que você faria numa situação irreal",
+      reading: [
+        {say: ["@", "If I had wings, I'd fly to your window every morning!"], pt: "Se eu tivesse asas, voaria até a sua janela toda manhã!"},
+        {ex: "If I had more time, I'd learn to cook.", pt: "Se eu tivesse mais tempo, aprenderia a cozinhar."},
+        {ex: "What would you do with a million dollars?", pt: "O que você faria com um milhão de dólares?"},
+        {ex: "I'd rather live near the beach.", pt: "Eu preferiria morar perto da praia."},
+        {ex: "I wouldn't change a thing.", pt: "Eu não mudaria nada."},
+        {ex: "It would be amazing!", pt: "Seria incrível!"},
+        {tip: "💡 Situação imaginária hoje: <b>if</b> + passado, <b>would</b> + verbo. O passado aqui não é passado, é imaginação: <b>If I had</b> = se eu tivesse."},
+        {tip: "💡 Compare: <b>If I win, I'll travel</b> (é possível). <b>If I won, I'd travel</b> (só estou sonhando)."}
+      ],
+      questions: [
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "If I ___ how to drive, I'd buy a car.",
+         options: ["knew", "know", "would know"], answer: 0,
+         explain: "Imaginação: <b>if</b> + passado (<b>knew</b>). Nada de <i>would</i> no lado do if."},
+        {type: "choice", kind: "Interprete", dialog: [["Maya", "If I spoke French, I'd move to Paris."]],
+         prompt: "O que é verdade sobre a Maya?", options: ["Ela não fala francês", "Ela fala francês", "Ela mora em Paris"], answer: 0,
+         explain: "<b>If I spoke</b> = se eu falasse. Logo, ela não fala."},
+        {type: "build", kind: "Monte a frase", situation: "Vocês estão sonhando acordados.",
+         prompt: "Monte: “O que você faria se não precisasse trabalhar?”", words: ["What", "would", "you", "do", "if", "you", "didn't", "have", "to", "work?", "don't", "will"],
+         answer: "What would you do if you didn't have to work?",
+         explain: "<b>Didn't have to</b> = não precisasse. Pergunta com <b>would</b>."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "I'd rather ___ home tonight.",
+         options: ["stay", "to stay", "staying"], answer: 0,
+         explain: "<b>I'd rather</b> (eu preferiria) + verbo sem <i>to</i>."}
+      ]
+    },
+    {
+      id: "b10p3", title: "I Wish…", pt: "Quem me dera…", emoji: "🌠",
+      goal: "Dizer o que você gostaria que fosse diferente",
+      reading: [
+        {say: ["@", "I wish I could hug you through the screen!"], pt: "Queria poder te abraçar pela tela!"},
+        {ex: "I wish I had a dog.", pt: "Queria ter um cachorro."},
+        {ex: "I wish I could stay longer.", pt: "Queria poder ficar mais."},
+        {ex: "I wish it weren't so far.", pt: "Queria que não fosse tão longe."},
+        {ex: "I wish I had studied more.", pt: "Queria ter estudado mais."},
+        {ex: "If only I knew!", pt: "Quem me dera saber!"},
+        {tip: "💡 Sobre agora: <b>I wish</b> + passado (<b>I wish I had</b> = queria ter). Sobre o passado: <b>I wish I had</b> + 3ª forma (<b>I wish I had studied</b> = queria ter estudado)."},
+        {tip: "💡 <b>I hope</b> é para algo possível: <b>I hope you like it</b> (espero que goste). <b>I wish</b> é para o que não é real."}
+      ],
+      questions: [
+        {type: "choice", kind: "Tradução", prompt: "Como se diz “Queria poder ir com você.”?",
+         options: ["I wish I could go with you.", "I wish I can go with you.", "I hope I could go with you."], answer: 0,
+         explain: "Não é possível, então <b>wish</b>, com o verbo um passo atrás: <b>can → could</b>."},
+        {type: "choice", kind: "Interprete", dialog: [["Leo", "I wish I hadn't said that."]],
+         prompt: "Como o Leo se sente?", options: ["Arrependido do que disse", "Orgulhoso do que disse", "Com vontade de dizer algo"], answer: 0,
+         explain: "<b>I wish I hadn't said</b> = queria não ter dito. É arrependimento."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "Good luck tomorrow! I ___ you pass.",
+         options: ["hope", "wish", "want"], answer: 0,
+         explain: "É possível que aconteça: <b>I hope you pass</b>."},
+        {type: "build", kind: "Monte a frase", situation: "Você mora num apartamento pequeno.",
+         prompt: "Monte: “Queria ter mais espaço.”", words: ["I", "wish", "I", "had", "more", "space.", "have", "hope"],
+         answer: "I wish I had more space.",
+         explain: "Sobre agora: <b>I wish I had</b>, com o verbo no passado."}
+      ]
+    },
+    {
+      id: "b10p4", title: "Solving Problems", pt: "Resolvendo problemas", emoji: "🛠️",
+      goal: "Explicar um problema e discutir soluções",
+      reading: [
+        {say: ["@", "We've run out of cookies. This is serious. Let's figure it out!"], pt: "Acabaram os biscoitos. É sério. Vamos dar um jeito!"},
+        {ex: "We've run out of time.", pt: "Nosso tempo acabou."},
+        {ex: "We need to figure this out.", pt: "Precisamos resolver isso."},
+        {ex: "What if we started over?", pt: "E se a gente recomeçasse?"},
+        {ex: "That depends on the price.", pt: "Isso depende do preço."},
+        {ex: "It's not ideal, but it could work.", pt: "Não é o ideal, mas pode dar certo."},
+        {tip: "💡 <b>Figure out</b> = descobrir como. <b>Deal with</b> = lidar com. <b>Run out of</b> = ficar sem. <b>Come up with</b> = ter (uma ideia)."},
+        {tip: "💡 Depende <b>de</b> = depends <b>on</b>, nunca <i>depends of</i>."}
+      ],
+      questions: [
+        {type: "match", kind: "Associe", prompt: "Ligue cada phrasal verb ao significado",
+         pairs: [["run out of", "ficar sem"], ["deal with", "lidar com"], ["come up with", "ter uma ideia"], ["figure out", "descobrir como"]],
+         explain: "Decore com exemplos: <i>run out of milk, deal with a problem, come up with a plan, figure out the answer</i>."},
+        {type: "choice", kind: "Encontre o erro", prompt: "Qual frase está correta?",
+         options: ["It depends on the weather.", "It depends of the weather.", "It's depend the weather."], answer: 0,
+         explain: "<b>Depend on</b>. É um dos erros mais comuns de brasileiros."},
+        {type: "choice", kind: "Continue a conversa", dialog: [["Maya", "The printer is broken and the meeting starts in ten minutes!"]],
+         prompt: "Qual resposta propõe uma solução?",
+         options: ["What if we shared the file on the screen instead?", "I wish we had a new printer.", "Printers are always like that."], answer: 0,
+         explain: "<b>What if we…?</b> + passado = e se a gente…? Sugestão leve."},
+        {type: "build", kind: "Monte a frase", situation: "Alguém propôs uma saída que não é perfeita, mas resolve.",
+         prompt: "Monte: “Não é o ideal, mas pode dar certo.”", words: ["It's", "not", "ideal,", "but", "it", "could", "work.", "can't", "give"],
+         answer: "It's not ideal, but it could work.",
+         explain: "“Dar certo” = <b>work</b>. Nada de <i>give right</i>."}
+      ]
+    },
+    {
+      id: "b10p5", title: "Let's Talk!", pt: "Vamos conversar!", emoji: "💬",
+      goal: "Ajudar um amigo a tomar uma decisão difícil",
+      reading: [
+        {say: ["@", "Leo got a job offer abroad. He needs a good friend now!"], pt: "O Leo recebeu uma proposta de emprego fora do país. Ele precisa de um bom amigo agora!"},
+        {dialog: [["Leo", "I got the job in Dublin, but I don't know what to do."], ["Você", "Wow! If I were you, I'd take it."], ["Leo", "I wish it were that simple. My mom isn't well."], ["Você", "I see. What if you asked them to start later?"], ["Leo", "That could work. It depends on the company, though."], ["Você", "Then ask! If they really want you, they'll wait."]]},
+        {tip: "💡 <b>Though</b> no fim da frase = “mas”, “só que”: <b>It depends on the company, though.</b> Soa muito natural."}
+      ],
+      questions: [
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Você", "If I were you, I'd take it."], ["Leo", "I wish it were that simple. My mom isn't well."]],
+         prompt: "Por que o Leo está em dúvida?", options: ["Por causa da saúde da mãe", "Porque o salário é baixo", "Porque não gosta de Dublin"], answer: 0,
+         explain: "<b>My mom isn't well</b> = minha mãe não está bem."},
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Leo", "It depends on the company, though."]],
+         prompt: "Aqui, “though” quer dizer", options: ["só que / mas", "através", "pensamento"], answer: 0,
+         explain: "<b>Though</b> (mas) não é <i>through</i> (através) nem <i>thought</i> (pensamento)."},
+        {type: "choice", kind: "Continue a conversa", dialog: [["Leo", "I'm scared of making the wrong choice."]],
+         prompt: "O que um bom amigo diria?", options: ["Whatever you decide, I'll support you.", "If you were me, you'll be scared.", "I wish you a wrong choice."], answer: 0,
+         explain: "<b>Whatever you decide</b> = o que quer que você decida."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Leo", "I can't start in January."]],
+         prompt: "Sugira: “E se você pedisse para começar depois?”", words: ["What", "if", "you", "asked", "to", "start", "later?", "ask", "after"],
+         answer: "What if you asked to start later?",
+         explain: "<b>What if</b> + passado: <b>asked</b>. “Mais tarde” = <b>later</b>."}
+      ]
+    }
+  ]
+};
+
+/* =========================================================
+   BLOCO 11 — DID YOU HEAR? (Independente · B2)
+   Voz passiva, discurso indireto, dedução e orações relativas. Mesmo formato do Bloco 1.
+   ========================================================= */
+const BLOCK11 = {
+  id: "b11", title: "Did You Hear?", pt: "Notícias, recados e suposições", level: "Independente · B2", emoji: "📰",
+  goal: "Comentar notícias, contar o que alguém disse e fazer suposições com o grau certo de certeza.",
+  doneMsg: "Agora você consegue comentar notícias, repassar o que alguém disse e fazer suposições sem afirmar o que não sabe em inglês.",
+  phases: [
+    {
+      id: "b11p1", title: "In the News", pt: "Nas notícias", emoji: "🗞️",
+      goal: "Entender e comentar o que aconteceu, sem precisar dizer quem fez",
+      reading: [
+        {say: ["@", "Breaking news: a cookie has been stolen. Nobody suspects me!"], pt: "Urgente: um biscoito foi roubado. Ninguém suspeita de mim!"},
+        {ex: "The bridge was built in 1950.", pt: "A ponte foi construída em 1950."},
+        {ex: "Two people were rescued last night.", pt: "Duas pessoas foram resgatadas ontem à noite."},
+        {ex: "The road is being repaired.", pt: "A estrada está sendo consertada."},
+        {ex: "The show has been canceled.", pt: "O show foi cancelado."},
+        {ex: "The results will be announced tomorrow.", pt: "Os resultados serão anunciados amanhã."},
+        {tip: "💡 Quando o importante é <b>o que</b> aconteceu, e não quem fez, o inglês usa <b>to be + 3ª forma</b>. O tempo fica no <b>to be</b>: <b>is, was, has been, will be</b>."},
+        {tip: "💡 Manchetes cortam o <i>to be</i>: <b>Man rescued from river</b> = um homem foi resgatado do rio."}
+      ],
+      questions: [
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "The painting ___ from the museum last night.",
+         options: ["was stolen", "stole", "has stolen"], answer: 0,
+         explain: "O quadro não roubou nada, ele <b>foi roubado</b>: <b>was stolen</b>."},
+        {type: "choice", kind: "Interprete", situation: "Manchete: “School closed after storm”.",
+         prompt: "O que aconteceu?", options: ["A escola foi fechada depois da tempestade", "A escola causou a tempestade", "A escola fechou a porta antes da chuva"], answer: 0,
+         explain: "A manchete corta o <i>was</i>: <b>School (was) closed after storm</b>."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "Please use the stairs. The elevator ___ right now.",
+         options: ["is being fixed", "is fixing", "has fixed"], answer: 0,
+         explain: "Está sendo consertado agora: <b>is being</b> + 3ª forma."},
+        {type: "build", kind: "Monte a frase", situation: "Você avisa um amigo sobre o jogo.",
+         prompt: "Monte: “O jogo foi adiado por causa da chuva.”", words: ["The", "game", "has", "been", "postponed", "because", "of", "the", "rain.", "postpone", "have"],
+         answer: "The game has been postponed because of the rain.",
+         explain: "Notícia recente: <b>has been postponed</b>. Antes de substantivo: <b>because of</b>."}
+      ]
+    },
+    {
+      id: "b11p2", title: "He Said, She Said", pt: "Ele disse, ela disse", emoji: "🗨️",
+      goal: "Contar o que outra pessoa falou",
+      reading: [
+        {say: ["@", "Leo told me he was going to call you. Did he?"], pt: "O Leo me disse que ia te ligar. Ele ligou?"},
+        {dialog: [["Maya", "I'm tired. I'll call you tomorrow."], ["Você", "Maya said she was tired. She said she would call me the next day."]]},
+        {ex: "She said she was busy.", pt: "Ela disse que estava ocupada."},
+        {ex: "He told me he had lost his keys.", pt: "Ele me disse que tinha perdido as chaves."},
+        {ex: "They asked me where I worked.", pt: "Eles me perguntaram onde eu trabalhava."},
+        {ex: "She asked if I could help.", pt: "Ela perguntou se eu podia ajudar."},
+        {tip: "💡 Ao repassar, o verbo dá um passo para trás: <b>am → was</b>, <b>will → would</b>, <b>can → could</b>, <b>lost → had lost</b>."},
+        {tip: "💡 <b>Say</b> não leva pessoa direto: <b>She said that…</b> <b>Tell</b> precisa dela: <b>She told me that…</b> Nunca <i>she said me</i>."}
+      ],
+      questions: [
+        {type: "choice", kind: "Encontre o erro", prompt: "Qual frase está correta?",
+         options: ["He told me he was sick.", "He said me he was sick.", "He told he was sick."], answer: 0,
+         explain: "<b>Tell</b> + pessoa: <b>told me</b>. <b>Say</b> sem pessoa: <i>he said he was sick</i>."},
+        {type: "choice", kind: "Situação", situation: "O Leo disse: “I can't come.” Você conta para a Maya no dia seguinte.",
+         prompt: "O que você diz?", options: ["Leo said he couldn't come.", "Leo said he can't to come.", "Leo told he couldn't come."], answer: 0,
+         explain: "Um passo para trás: <b>can't → couldn't</b>."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "She asked me where ___.",
+         options: ["I lived", "did I live", "do I live"], answer: 0,
+         explain: "Pergunta repassada volta à ordem normal, sem <i>do/did</i>: <b>where I lived</b>."},
+        {type: "build", kind: "Monte a frase", situation: "Seu chefe disse ontem: “I will send the file.”",
+         prompt: "Monte: “Ele disse que mandaria o arquivo.”", words: ["He", "said", "he", "would", "send", "the", "file.", "told", "will"],
+         answer: "He said he would send the file.",
+         explain: "<b>Will → would</b>. Sem pessoa depois, use <b>said</b>."}
+      ]
+    },
+    {
+      id: "b11p3", title: "It Must Be…", pt: "Deve ser…", emoji: "🔍",
+      goal: "Fazer suposições sem afirmar demais",
+      reading: [
+        {say: ["@", "The lights are off. They must be asleep. Shhh!"], pt: "As luzes estão apagadas. Devem estar dormindo. Shhh!"},
+        {ex: "He must be at work.", pt: "Ele deve estar no trabalho."},
+        {ex: "That can't be right.", pt: "Isso não pode estar certo."},
+        {ex: "She might have forgotten.", pt: "Talvez ela tenha esquecido."},
+        {ex: "They must have left early.", pt: "Eles devem ter saído cedo."},
+        {ex: "Apparently, they broke up.", pt: "Pelo que parece, eles terminaram."},
+        {tip: "💡 Quase certeza de que sim: <b>must</b>. Quase certeza de que não: <b>can't</b> (e não <i>mustn't</i>). Dúvida: <b>might</b>."},
+        {tip: "💡 Sobre o passado, some <b>have</b> + 3ª forma: <b>must have left, can't have seen, might have forgotten</b>."}
+      ],
+      questions: [
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "He just ate two pizzas. He ___ be hungry!",
+         options: ["can't", "must", "mustn't"], answer: 0,
+         explain: "Dedução negativa: <b>can't</b>. <i>Mustn't</i> é proibição."},
+        {type: "choice", kind: "Interprete", dialog: [["Maya", "Leo isn't answering. He might have left his phone at home."]],
+         prompt: "O que a Maya acha?", options: ["Que talvez ele tenha esquecido o celular em casa", "Que ele com certeza está em casa", "Que ele perdeu o celular na rua"], answer: 0,
+         explain: "<b>Might have left</b> = pode ter deixado. É só uma possibilidade."},
+        {type: "choice", kind: "Situação", situation: "O chão está todo molhado de manhã. Você não viu a chuva, mas tem quase certeza.",
+         prompt: "O que você diz?", options: ["It must have rained last night.", "It must rain last night.", "It should rained last night."], answer: 0,
+         explain: "Quase certeza sobre o passado: <b>must have</b> + 3ª forma."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Leo", "I think I saw Maya at the mall."]],
+         prompt: "Ela está viajando. Responda: “Não pode ter sido ela.”", words: ["It", "can't", "have", "been", "her.", "mustn't", "she", "be"],
+         answer: "It can't have been her.",
+         explain: "Impossível no passado: <b>can't have been</b>."}
+      ]
+    },
+    {
+      id: "b11p4", title: "Is It True?", pt: "Será que é verdade?", emoji: "🕵️",
+      goal: "Questionar uma informação e explicar de onde ela veio",
+      reading: [
+        {say: ["@", "I read it online, so it must be true. Wait… must it?"], pt: "Li na internet, então deve ser verdade. Espera… deve?"},
+        {ex: "Where did you hear that?", pt: "Onde você ouviu isso?"},
+        {ex: "It turned out to be fake.", pt: "No fim, era falso."},
+        {ex: "The site that posted it isn't reliable.", pt: "O site que postou isso não é confiável."},
+        {ex: "According to the report, prices went up.", pt: "Segundo o relatório, os preços subiram."},
+        {ex: "I'd take that with caution.", pt: "Eu teria cautela com isso."},
+        {tip: "💡 <b>Turn out</b> = no fim das contas, revelar-se. <b>According to</b> + fonte: nunca <i>according to me</i>; para você, use <b>in my opinion</b>."},
+        {tip: "💡 <b>Actually</b> = na verdade, e não “atualmente”. Atualmente é <b>currently</b> ou <b>nowadays</b>."}
+      ],
+      questions: [
+        {type: "choice", kind: "Tradução", prompt: "O que quer dizer “Actually, that's not true.”?",
+         options: ["Na verdade, isso não é verdade.", "Atualmente, isso não é verdade.", "Ativamente, isso não é verdade."], answer: 0,
+         explain: "<b>Actually</b> é falso amigo: quer dizer “na verdade”."},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "Everyone shared the photo, but it ___ to be fake.",
+         options: ["turned out", "turned off", "turned up at"], answer: 0,
+         explain: "<b>Turned out to be</b> = no fim, revelou-se."},
+        {type: "match", kind: "Associe", prompt: "Cuidado com os falsos amigos! Ligue ao significado",
+         pairs: [["actually", "na verdade"], ["currently", "atualmente"], ["pretend", "fingir"], ["eventually", "no fim das contas"]],
+         explain: "<b>Pretend</b> não é “pretender” (<i>intend</i>). <b>Eventually</b> não é “eventualmente” (<i>occasionally</i>)."},
+        {type: "build", kind: "Monte a frase", situation: "Você cita a fonte de uma informação.",
+         prompt: "Monte: “Segundo o jornal, a fábrica vai fechar.”", words: ["According", "to", "the", "newspaper,", "the", "factory", "will", "close.", "Second", "of"],
+         answer: "According to the newspaper, the factory will close.",
+         explain: "“Segundo” (conforme) = <b>according to</b>. <i>Second</i> é o número."}
+      ]
+    },
+    {
+      id: "b11p5", title: "Let's Talk!", pt: "Vamos conversar!", emoji: "💬",
+      goal: "Conversar sobre uma notícia, com cuidado antes de acreditar",
+      reading: [
+        {say: ["@", "Maya has big news. But is it true?"], pt: "A Maya tem uma notícia bombástica. Mas será que é verdade?"},
+        {dialog: [["Maya", "Did you hear? The old cinema is going to be demolished!"], ["Você", "Really? Where did you hear that?"], ["Maya", "Leo told me he had seen it online."], ["Você", "He might have misunderstood. I read that it was being restored."], ["Maya", "Oh! So it was just a rumor?"], ["Você", "It must have been. According to the city's website, it will be reopened in March."]]},
+        {tip: "💡 Veja como duvidar sem ofender: <b>Where did you hear that?</b>, <b>He might have misunderstood</b> e só então a fonte: <b>According to…</b>"}
+      ],
+      questions: [
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Maya", "The old cinema is going to be demolished!"], ["Você", "I read that it was being restored."]],
+         prompt: "Qual é a diferença entre as duas versões?", options: ["Uma diz que vão derrubar, a outra que estão restaurando", "As duas dizem que o cinema fechou para sempre", "Uma fala do cinema e a outra do restaurante"], answer: 0,
+         explain: "<b>Demolished</b> = demolido. <b>Being restored</b> = sendo restaurado."},
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Você", "According to the city's website, it will be reopened in March."]],
+         prompt: "O que dá para concluir?", options: ["O cinema está fechado agora", "O cinema nunca fechou", "O cinema abriu em março passado"], answer: 0,
+         explain: "Se <b>will be reopened</b> (será reaberto), hoje ainda está fechado."},
+        {type: "choice", kind: "Continue a conversa", dialog: [["Maya", "Leo told me the mayor had resigned!"]],
+         prompt: "Você quer checar sem ofender. O que diz?", options: ["Really? Where did he hear that?", "Leo always lies.", "Really? Where he heard that?"], answer: 0,
+         explain: "Pergunta com <b>did</b>: <b>Where did he hear that?</b> Curiosidade, sem acusar."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Maya", "But Leo sounded so sure!"]],
+         prompt: "Responda: “Ele deve ter lido um site falso.”", words: ["He", "must", "have", "read", "a", "fake", "website.", "reads", "had"],
+         answer: "He must have read a fake website.",
+         explain: "<b>Must have</b> + 3ª forma. <b>Read</b> no particípio se escreve igual, mas soa “réd”."}
+      ]
+    }
+  ]
+};
+
+/* =========================================================
+   BLOCO 12 — MAKE YOUR CASE (Independente · B2)
+   Argumentar, 3ª condicional, negociar e apresentar ideias. Mesmo formato do Bloco 1.
+   ========================================================= */
+const BLOCK12 = {
+  id: "b12", title: "Make Your Case", pt: "Argumentar, negociar e apresentar", level: "Independente · B2", emoji: "🎤",
+  goal: "Defender uma ideia com argumentos, analisar o que poderia ter sido diferente, negociar e apresentar.",
+  doneMsg: "Agora você consegue argumentar pesando os dois lados, analisar decisões, negociar e apresentar uma ideia em inglês.",
+  phases: [
+    {
+      id: "b12p1", title: "Both Sides", pt: "Os dois lados", emoji: "⚖️",
+      goal: "Pesar prós e contras numa mesma fala",
+      reading: [
+        {say: ["@", "Although I love naps, I also love talking to you!"], pt: "Embora eu ame cochilos, também amo conversar com você!"},
+        {ex: "Although it's expensive, it's worth it.", pt: "Embora seja caro, vale a pena."},
+        {ex: "Despite the rain, we had fun.", pt: "Apesar da chuva, nos divertimos."},
+        {ex: "On the one hand, it's fast. On the other hand, it's risky.", pt: "Por um lado, é rápido. Por outro, é arriscado."},
+        {ex: "The main advantage is the price.", pt: "A principal vantagem é o preço."},
+        {ex: "That's true to some extent.", pt: "Isso é verdade até certo ponto."},
+        {tip: "💡 <b>Although</b> + frase com verbo: <b>although it rained</b>. <b>Despite</b> + substantivo ou -ing: <b>despite the rain</b>. Nunca <i>despite of</i>."},
+        {tip: "💡 <b>However</b> abre uma frase nova e leva vírgula: <b>It's cheap. However, it's slow.</b>"}
+      ],
+      questions: [
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "___ he was tired, he kept working.",
+         options: ["Although", "Despite", "However"], answer: 0,
+         explain: "Depois vem uma frase com verbo (<b>he was tired</b>): <b>although</b>."},
+        {type: "choice", kind: "Encontre o erro", prompt: "Qual frase está correta?",
+         options: ["Despite the traffic, I arrived on time.", "Despite of the traffic, I arrived on time.", "Despite there was traffic, I arrived on time."], answer: 0,
+         explain: "<b>Despite</b> + substantivo, sem <i>of</i>. Com <i>of</i> é <b>in spite of</b>."},
+        {type: "choice", kind: "Interprete", dialog: [["Leo", "Working from home saves time. That said, I miss my colleagues."]],
+         prompt: "Qual é a posição do Leo?", options: ["Vê uma vantagem e uma desvantagem", "É totalmente contra", "É totalmente a favor"], answer: 0,
+         explain: "<b>That said</b> = dito isso, por outro lado. Introduz o outro lado."},
+        {type: "build", kind: "Monte a frase", situation: "Você comenta um celular que acabou de comprar.",
+         prompt: "Monte: “Embora seja pequeno, é muito rápido.”", words: ["Although", "it's", "small,", "it's", "very", "fast.", "Despite", "but"],
+         answer: "Although it's small, it's very fast.",
+         explain: "Com <b>although</b>, não se usa <i>but</i> na outra parte."}
+      ]
+    },
+    {
+      id: "b12p2", title: "Looking Back", pt: "Olhando para trás", emoji: "⏪",
+      goal: "Dizer o que poderia ter sido diferente",
+      reading: [
+        {say: ["@", "I should have saved you a cookie. I'm so sorry!"], pt: "Eu devia ter guardado um biscoito para você. Desculpa!"},
+        {ex: "I should have called you.", pt: "Eu devia ter te ligado."},
+        {ex: "You could have told me!", pt: "Você podia ter me contado!"},
+        {ex: "If I had known, I would have helped.", pt: "Se eu soubesse, teria ajudado."},
+        {ex: "We wouldn't have met if I hadn't moved here.", pt: "A gente não teria se conhecido se eu não tivesse me mudado."},
+        {ex: "Looking back, it was the right decision.", pt: "Olhando para trás, foi a decisão certa."},
+        {tip: "💡 Passado que não muda: <b>if</b> + <b>had</b> + 3ª forma, <b>would have</b> + 3ª forma. <b>If I had known, I would have helped.</b>"},
+        {tip: "💡 Na fala, <b>should have</b> vira <b>should've</b>, que soa “shuda”. Nunca escreva <i>should of</i>."}
+      ],
+      questions: [
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "If we had left earlier, we ___ the flight.",
+         options: ["wouldn't have missed", "wouldn't miss", "won't miss"], answer: 0,
+         explain: "Passado que não aconteceu: <b>would(n't) have</b> + 3ª forma."},
+        {type: "choice", kind: "Interprete", dialog: [["Maya", "If I had taken that job, I would be living in Canada now."]],
+         prompt: "O que é verdade?", options: ["Ela não aceitou o emprego e não mora no Canadá", "Ela aceitou o emprego e mora no Canadá", "Ela vai aceitar o emprego"], answer: 0,
+         explain: "Mistura passado (<b>had taken</b>) com agora (<b>would be living</b>). Nada disso aconteceu."},
+        {type: "choice", kind: "Situação", situation: "Seu amigo esperou uma hora na chuva e não te avisou.",
+         prompt: "O que você diz?", options: ["You should have called me!", "You should call me yesterday!", "You must called me!"], answer: 0,
+         explain: "Era o certo e não foi feito: <b>should have</b> + 3ª forma."},
+        {type: "build", kind: "Monte a frase", situation: "Você só descobriu hoje que era aniversário dela ontem.",
+         prompt: "Monte: “Se eu soubesse, teria comprado um presente.”", words: ["If", "I", "had", "known,", "I", "would", "have", "bought", "a", "gift.", "knew,", "buy"],
+         answer: "If I had known, I would have bought a gift.",
+         explain: "“Se eu soubesse” sobre ontem é <b>If I had known</b>."}
+      ]
+    },
+    {
+      id: "b12p3", title: "Let's Make a Deal", pt: "Vamos negociar", emoji: "🤝",
+      goal: "Negociar e chegar a um acordo",
+      reading: [
+        {say: ["@", "Two cookies now or three later? Let's negotiate!"], pt: "Dois biscoitos agora ou três depois? Vamos negociar!"},
+        {ex: "Would you be willing to lower the price?", pt: "Você estaria disposto a baixar o preço?"},
+        {ex: "I could do that, as long as you pay today.", pt: "Eu poderia, desde que você pague hoje."},
+        {ex: "That's a bit more than I expected.", pt: "É um pouco mais do que eu esperava."},
+        {ex: "Let's meet halfway.", pt: "Vamos chegar a um meio-termo."},
+        {ex: "Would you mind putting that in writing?", pt: "Você se importaria de colocar isso por escrito?"},
+        {tip: "💡 <b>Would you be willing to…?</b> e <b>Would you mind + -ing?</b> suavizam o pedido. Quanto mais longo, mais educado."},
+        {tip: "💡 Em <b>Would you mind…?</b>, quem aceita responde <b>Not at all!</b> (nem um pouco), e não <i>Yes</i>."}
+      ],
+      questions: [
+        {type: "choice", kind: "Continue a conversa", dialog: [["Maya", "Would you mind opening the window?"]],
+         prompt: "Você vai abrir. O que responde?", options: ["Not at all!", "Yes, I would mind!", "Yes, please!"], answer: 0,
+         explain: "<b>Would you mind?</b> = você se importaria? Quem não se importa diz <b>Not at all!</b>"},
+        {type: "choice", kind: "Complete a frase", prompt: "Complete a frase", sentence: "You can borrow my car ___ you drive carefully.",
+         options: ["as long as", "unless", "even though"], answer: 0,
+         explain: "É uma condição: <b>as long as</b> = desde que."},
+        {type: "choice", kind: "Situação", situation: "O vendedor pede 300 e você só quer pagar 200.",
+         prompt: "Qual frase propõe um meio-termo?", options: ["Let's meet halfway. How about 250?", "200 or nothing.", "That's a bit more than I expected."], answer: 0,
+         explain: "<b>Meet halfway</b> = ceder um pouco dos dois lados."},
+        {type: "build", kind: "Monte a frase", situation: "Você quer mais prazo de um cliente.",
+         prompt: "Monte: “Você estaria disposto a esperar até sexta?”", words: ["Would", "you", "be", "willing", "to", "wait", "until", "Friday?", "waiting", "for"],
+         answer: "Would you be willing to wait until Friday?",
+         explain: "<b>Be willing to</b> + verbo normal = estar disposto a."}
+      ]
+    },
+    {
+      id: "b12p4", title: "Take the Floor", pt: "Com a palavra", emoji: "📊",
+      goal: "Apresentar uma ideia com começo, meio e fim",
+      reading: [
+        {say: ["@", "Everyone is looking at you. Breathe. You've got this!"], pt: "Está todo mundo olhando para você. Respira. Você consegue!"},
+        {ex: "Today I'd like to talk about our new project.", pt: "Hoje eu gostaria de falar do nosso novo projeto."},
+        {ex: "Let me walk you through the numbers.", pt: "Deixe-me explicar os números passo a passo."},
+        {ex: "What I mean is that we need more time.", pt: "O que quero dizer é que precisamos de mais tempo."},
+        {ex: "In other words, we can save money.", pt: "Em outras palavras, podemos economizar."},
+        {ex: "To sum up, it's a safe choice.", pt: "Resumindo, é uma escolha segura."},
+        {tip: "💡 Um roteiro que sempre funciona: <b>I'd like to talk about…</b> → <b>Let me walk you through…</b> → <b>For instance…</b> → <b>To sum up…</b>"},
+        {tip: "💡 Deu branco? Ganhe tempo com <b>That's a good question. Let me think.</b> Melhor que “éééé”."}
+      ],
+      questions: [
+        {type: "match", kind: "Associe", prompt: "Ligue cada expressão à função dela",
+         pairs: [["To begin with…", "começar"], ["For instance…", "dar exemplo"], ["In other words…", "explicar de novo"], ["To sum up…", "encerrar"]],
+         explain: "São placas de trânsito: mostram a quem ouve para onde a sua fala está indo."},
+        {type: "choice", kind: "Interprete", dialog: [["Leo", "Let me walk you through the contract."]],
+         prompt: "O que o Leo vai fazer?", options: ["Explicar o contrato passo a passo", "Levar você para caminhar", "Rasgar o contrato"], answer: 0,
+         explain: "<b>Walk someone through</b> = explicar passo a passo."},
+        {type: "choice", kind: "Situação", situation: "Fazem uma pergunta e você precisa de uns segundos para pensar.",
+         prompt: "O que você diz?", options: ["That's a good question. Let me think.", "I don't know. Next question.", "Let me to think a question."], answer: 0,
+         explain: "Ganha tempo e valoriza quem perguntou. <b>Let me</b> + verbo sem <i>to</i>."},
+        {type: "build", kind: "Monte a frase", situation: "Você percebe que ninguém entendeu e vai reformular.",
+         prompt: "Monte: “O que quero dizer é que precisamos de ajuda.”", words: ["What", "I", "mean", "is", "that", "we", "need", "help.", "want", "say"],
+         answer: "What I mean is that we need help.",
+         explain: "<b>What I mean is that…</b> = o que quero dizer é que…"}
+      ]
+    },
+    {
+      id: "b12p5", title: "Let's Talk!", pt: "Vamos conversar!", emoji: "💬",
+      goal: "Defender uma ideia, ouvir críticas e chegar a um acordo",
+      reading: [
+        {say: ["@", "The final conversation. Look how far you've come!"], pt: "A conversa final. Olha o quanto você já evoluiu!"},
+        {dialog: [["Você", "I'd like to suggest a four-day week. People would be less tired, and studies show they'd still get their work done."], ["Leo", "I see your point. That said, who would answer customers on Fridays?"], ["Você", "Good question. What if half the team took Mondays off instead?"], ["Leo", "That could work. If we had tried that last year, we wouldn't have lost Ana."], ["Você", "Exactly. Would you be willing to test it for a month?"], ["Leo", "I would, as long as we measure the results."]]},
+        {tip: "💡 Repare na estrutura: proposta → crítica → ajuste → acordo com condição (<b>as long as</b>). Você não precisa vencer a conversa, precisa fazer ela andar."}
+      ],
+      questions: [
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Leo", "That said, who would answer customers on Fridays?"]],
+         prompt: "Qual é a preocupação do Leo?", options: ["Que os clientes fiquem sem atendimento", "Que a equipe fique cansada", "Que o salário diminua"], answer: 0,
+         explain: "Se todos folgam na sexta, quem atende? <b>That said</b> introduz a ressalva."},
+        {type: "choice", kind: "Interprete o diálogo", dialog: [["Leo", "If we had tried that last year, we wouldn't have lost Ana."]],
+         prompt: "O que aconteceu com a Ana?", options: ["Ela saiu da empresa", "Ela continua na equipe", "Ela se perdeu no caminho"], answer: 0,
+         explain: "Não tentaram, então <b>perderam</b> a Ana: ela foi embora."},
+        {type: "choice", kind: "Continue a conversa", dialog: [["Leo", "I'm not convinced. It sounds expensive."]],
+         prompt: "Qual resposta defende a ideia e mantém o diálogo aberto?",
+         options: ["I understand your concern. However, it could save us money in the long run.", "You're wrong. It's cheap.", "Despite it's expensive, I want it."], answer: 0,
+         explain: "Reconhece (<b>I understand your concern</b>) e argumenta (<b>However…</b>). <b>In the long run</b> = a longo prazo."},
+        {type: "build", kind: "Construa a resposta", dialog: [["Leo", "So, do we have a deal?"]],
+         prompt: "Responda: “Sim, desde que todos concordem.”", words: ["Yes,", "as", "long", "as", "everyone", "agrees.", "agree.", "unless"],
+         answer: "Yes, as long as everyone agrees.",
+         explain: "<b>Everyone</b> pede verbo no singular: <b>agrees</b>."}
+      ]
+    }
+  ]
+};
+
 
 /* =========================================================
    DESAFIOS SURPRESA
@@ -1974,7 +2760,12 @@ const PRIZES = {
   headphones: {name: "Fones de ouvido", e: "🎧", slot: "head"},
   roundGlasses:{name: "Óculos redondos", e: "👓", slot: "face"},
   beret:      {name: "Boina",          e: "🎨", slot: "head"},
-  silver:     {name: "Visual prateado", e: "🪩", slot: "skin"}   // muda as cores do mascote para prateado
+  silver:     {name: "Visual prateado", e: "🪩", slot: "skin"},  // muda as cores do mascote para prateado
+  cowboyHat:  {name: "Chapéu de cowboy", e: "🤠", slot: "head"},
+  wizardHat:  {name: "Chapéu de mago", e: "🧙", slot: "head"},
+  heartGlasses:{name: "Óculos de coração", e: "💖", slot: "face"},
+  fedora:     {name: "Chapéu de detetive", e: "🕵️", slot: "head"},
+  gradCap:    {name: "Capelo de formatura", e: "🎓", slot: "head"}
 };
 
 const CHALLENGES = [
@@ -2273,6 +3064,111 @@ const CHALLENGES = [
        options: ["By the way (aliás)", "Bring the water (traga a água)", "Back to work (de volta ao trabalho)"], answer: 0,
        explain: "<b>BTW</b> = <i>by the way</i> = aliás, falando nisso."}
     ]
+  },
+  {
+    id: "b8c1", block: "b8", after: "b8p4", prize: "cowboyHat",
+    title: "Time flies!", pt: "O tempo voa!",
+    reading: [
+        {say: ["@", "Secret! What to say when you meet someone after many years."], pt: "Segredo! O que dizer ao reencontrar alguém depois de muitos anos."},
+        {ex: "Time flies!", pt: "O tempo voa!"},
+        {ex: "Back in the day, there were no cell phones.", pt: "Antigamente, não havia celulares."},
+        {tip: "💡 <b>Back in the day</b> = antigamente, na minha época. Tem um tom de saudade."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Maya", "Is your son twelve already? Time flies!"]], prompt: "O que a Maya quis dizer?",
+       options: ["Que o tempo passou rápido", "Que o menino gosta de voar", "Que ela está atrasada"], answer: 0,
+       explain: "<b>Time flies!</b> = o tempo voa!"},
+      {type: "choice", kind: "Expressão secreta", prompt: "Complete a frase", sentence: "___, we used to write letters.",
+       options: ["Back in the day", "Back to the day", "Back the day"], answer: 0,
+       explain: "<b>Back in the day</b> = antigamente. Combina com <b>used to</b>."},
+      {type: "build", kind: "Expressão secreta", situation: "Você fala da infância do seu avô.", prompt: "Monte: “Antigamente, tudo era mais barato.”",
+       words: ["Back", "in", "the", "day,", "everything", "was", "cheaper.", "at", "more"], answer: "Back in the day, everything was cheaper.",
+       explain: "<b>Cheap → cheaper</b>, sem <i>more</i>."}
+    ]
+  },
+  {
+    id: "b9c1", block: "b9", after: "b9p4", prize: "wizardHat",
+    title: "Play it by ear", pt: "Decidir na hora",
+    reading: [
+        {say: ["@", "No plan? No problem! Here's how natives say it."], pt: "Sem plano? Sem problema! Olha como os nativos dizem."},
+        {ex: "Let's play it by ear.", pt: "Vamos decidir na hora."},
+        {ex: "Can I take a rain check?", pt: "Pode ficar para a próxima?"},
+        {tip: "💡 <b>Play it by ear</b> vem da música: tocar de ouvido, sem partitura. <b>Take a rain check</b> recusa agora, mas deixa o convite em aberto."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Leo", "Where are we going after dinner?"], ["Maya", "Let's play it by ear."]], prompt: "O que a Maya quis dizer?",
+       options: ["Que decidem na hora", "Que vão ouvir música", "Que não ouviu a pergunta"], answer: 0,
+       explain: "<b>Play it by ear</b> = ver na hora, sem plano fechado."},
+      {type: "choice", kind: "Expressão secreta", situation: "Te convidaram para um café. Hoje não dá, mas você quer ir outro dia.", prompt: "O que você diz?",
+       options: ["Can I take a rain check?", "I don't like rain.", "Can I check the rain?"], answer: 0,
+       explain: "<b>Take a rain check</b> = deixar para a próxima. Nada a ver com chuva."},
+      {type: "build", kind: "Expressão secreta", situation: "Ninguém sabe se vai chover amanhã.", prompt: "Monte: “Não sei. Vamos decidir na hora.”",
+       words: ["I", "don't", "know.", "Let's", "play", "it", "by", "ear.", "hear", "for"], answer: "I don't know. Let's play it by ear.",
+       explain: "<b>Ear</b> = ouvido. <i>Hear</i> é o verbo ouvir."}
+    ]
+  },
+  {
+    id: "b10c1", block: "b10", after: "b10p4", prize: "heartGlasses",
+    title: "Sleep on it", pt: "Pensar com calma",
+    reading: [
+        {say: ["@", "Big decision? Don't answer now. Here's the secret!"], pt: "Decisão grande? Não responda agora. Aqui vai o segredo!"},
+        {ex: "Let me sleep on it.", pt: "Deixa eu pensar com calma até amanhã."},
+        {ex: "It's not rocket science!", pt: "Não é nenhum bicho de sete cabeças!"},
+        {tip: "💡 <b>Sleep on it</b> = deixar para decidir depois de uma noite de sono. <b>Rocket science</b> = ciência de foguetes: algo muito difícil."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Leo", "Do you want to buy the car?"], ["Maya", "Let me sleep on it."]], prompt: "O que a Maya vai fazer?",
+       options: ["Pensar e responder depois", "Dormir no carro", "Recusar na hora"], answer: 0,
+       explain: "<b>Sleep on it</b> = pensar com calma, decidir amanhã."},
+      {type: "choice", kind: "Expressão secreta", situation: "Seu amigo acha difícil trocar uma lâmpada. Você quer animar.", prompt: "O que você diz?",
+       options: ["Come on, it's not rocket science!", "Come on, it's rocket science!", "Come on, sleep on it!"], answer: 0,
+       explain: "<b>It's not rocket science</b> = não é tão difícil assim."},
+      {type: "build", kind: "Expressão secreta", situation: "Te ofereceram um emprego e pediram a resposta agora.", prompt: "Monte: “Posso pensar com calma até amanhã?”",
+       words: ["Can", "I", "sleep", "on", "it?", "in", "dream"], answer: "Can I sleep on it?",
+       explain: "É <b>on</b> it, e não <i>in</i>."}
+    ]
+  },
+  {
+    id: "b11c1", block: "b11", after: "b11p4", prize: "fedora",
+    title: "With a grain of salt", pt: "Com um pé atrás",
+    reading: [
+        {say: ["@", "Not everything you hear is true. Natives have a salty secret!"], pt: "Nem tudo o que você ouve é verdade. Os nativos têm um segredo salgado!"},
+        {ex: "Take it with a grain of salt.", pt: "Leve isso com um pé atrás."},
+        {ex: "I heard it through the grapevine.", pt: "Fiquei sabendo por aí."},
+        {tip: "💡 <b>With a grain of salt</b> = desconfiando um pouco. <b>Through the grapevine</b> = pelo boca a boca, sem fonte oficial."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Maya", "Leo says he met a famous actor."], ["Você", "I'd take that with a grain of salt."]], prompt: "O que você quis dizer?",
+       options: ["Que é melhor não acreditar totalmente", "Que o Leo cozinha bem", "Que o ator é simpático"], answer: 0,
+       explain: "<b>With a grain of salt</b> = com um pé atrás."},
+      {type: "choice", kind: "Expressão secreta", dialog: [["Leo", "How do you know they're getting married?"], ["Maya", "I heard it through the grapevine."]], prompt: "Como a Maya ficou sabendo?",
+       options: ["Pelo boca a boca", "Pelos próprios noivos", "Numa plantação de uvas"], answer: 0,
+       explain: "<b>Through the grapevine</b> = ouvi por aí."},
+      {type: "build", kind: "Expressão secreta", situation: "Um amigo leu um boato num site duvidoso.", prompt: "Monte: “Leve isso com um pé atrás.”",
+       words: ["Take", "it", "with", "a", "grain", "of", "salt.", "sugar.", "foot"], answer: "Take it with a grain of salt.",
+       explain: "Em português é um pé atrás. Em inglês, um grão de <b>sal</b>."}
+    ]
+  },
+  {
+    id: "b12c1", block: "b12", after: "b12p4", prize: "gradCap",
+    title: "Agree to disagree", pt: "Cada um com a sua opinião",
+    reading: [
+        {say: ["@", "The last secret! How to end a debate and stay friends."], pt: "O último segredo! Como encerrar um debate e continuar amigos."},
+        {ex: "Let's agree to disagree.", pt: "Cada um fica com a sua opinião."},
+        {ex: "At the end of the day, we want the same thing.", pt: "No fim das contas, queremos a mesma coisa."},
+        {tip: "💡 <b>At the end of the day</b> quase nunca é “no fim do dia”: é “no fim das contas”, o que realmente importa."}
+    ],
+    questions: [
+      {type: "choice", kind: "Expressão secreta", dialog: [["Leo", "Pineapple on pizza is great!"], ["Maya", "Never! Let's agree to disagree."]], prompt: "O que a Maya propôs?",
+       options: ["Encerrar a discussão, cada um com a sua opinião", "Concordar com o Leo", "Brigar até alguém vencer"], answer: 0,
+       explain: "<b>Agree to disagree</b> = aceitar que não vamos concordar."},
+      {type: "choice", kind: "Expressão secreta", dialog: [["Maya", "At the end of the day, it's your decision."]], prompt: "O que a Maya quis dizer?",
+       options: ["Que, no fim das contas, quem decide é você", "Que você decide à noite", "Que já é tarde para decidir"], answer: 0,
+       explain: "<b>At the end of the day</b> = no fim das contas."},
+      {type: "build", kind: "Expressão secreta", situation: "O debate não vai chegar a lugar nenhum.", prompt: "Monte: “Vamos aceitar que discordamos.”",
+       words: ["Let's", "agree", "to", "disagree.", "with", "disagreeing."], answer: "Let's agree to disagree.",
+       explain: "Depois de <b>agree to</b>, verbo normal: <b>disagree</b>."}
+    ]
   }
 ];
 
@@ -2520,7 +3416,7 @@ const EN_TIPS = [
    Cada idioma tem os seus blocos, dicas e voz. O jogador pode estudar mais de um:
    o XP de todos soma no total (S.xp) e fica separado por idioma em S.xpBy (para o ranking). */
 const COURSES = {
-  en: {id:"en", flag:"🇺🇸", name:"Inglês", native:"English", lang:"en-US", blocks:[BLOCK1, BLOCK2, BLOCK3, BLOCK4, BLOCK5, BLOCK6, BLOCK7], upcoming:UPCOMING, tips:EN_TIPS},
+  en: {id:"en", flag:"🇺🇸", name:"Inglês", native:"English", lang:"en-US", blocks:[BLOCK1, BLOCK2, BLOCK3, BLOCK4, BLOCK5, BLOCK6, BLOCK7, BLOCK8, BLOCK9, BLOCK10, BLOCK11, BLOCK12], upcoming:UPCOMING, tips:EN_TIPS},
   de: {id:"de", flag:"🇩🇪", name:"Alemão", native:"Deutsch", lang:"de-DE", blocks:[DE_BLOCK1], upcoming:DE_UPCOMING, tips:DE_TIPS, msgs:DE_MSGS}
 };
 /* liberação por data: o bloco só fica disponível para os jogadores a partir deste dia (data do aparelho).
@@ -2762,6 +3658,11 @@ const ACH = [
   {id:"b5",     e:"🩺", t:"Feeling Unwell",      d:"Conclua o Bloco 5",           ok:()=>BLOCK5.phases.every(p=>done(p.id))},
   {id:"b6",     e:"💼", t:"At Work",             d:"Conclua o Bloco 6",           ok:()=>BLOCK6.phases.every(p=>done(p.id))},
   {id:"b7",     e:"🗣️", t:"Real Opinions",       d:"Conclua o Bloco 7",           ok:()=>BLOCK7.phases.every(p=>done(p.id))},
+  {id:"b8", e:"📸", t:"Life Stories", d:"Conclua o Bloco 8", ok:()=>BLOCK8.phases.every(p=>done(p.id))},
+  {id:"b9", e:"🗓️", t:"Plans and Chances", d:"Conclua o Bloco 9", ok:()=>BLOCK9.phases.every(p=>done(p.id))},
+  {id:"b10", e:"🤔", t:"What If?", d:"Conclua o Bloco 10", ok:()=>BLOCK10.phases.every(p=>done(p.id))},
+  {id:"b11", e:"📰", t:"Did You Hear?", d:"Conclua o Bloco 11", ok:()=>BLOCK11.phases.every(p=>done(p.id))},
+  {id:"b12", e:"🎤", t:"Make Your Case", d:"Conclua o Bloco 12", ok:()=>BLOCK12.phases.every(p=>done(p.id))},
   {id:"de1",    e:"🇩🇪", t:"Erste Gespräche",     d:"Conclua o Bloco 1 de alemão", ok:()=>DE_BLOCK1.phases.every(p=>done(p.id))},
   {id:"poly",   e:"🌍", t:"Poliglota",           d:"Conclua fases em 2 idiomas",  ok:()=>Object.values(COURSES).filter(co=>co.blocks.some(b=>b.phases.some(p=>done(p.id)))).length>=2},
   {id:"gift",   e:"🎁", t:"Presente aberto",     d:"Vença um desafio surpresa",   ok:()=>Object.values(S.challenges).some(x=>x && x.won)},
