@@ -23,6 +23,8 @@ const swaps = [
   ['href="icon-180.png"', 'href="../icon-180.png"'],
   ['href="icon-192.png"', 'href="../icon-192.png"'],
   ["<title>Blurty — Blurty it out!</title>", "<title>Blurty (homologação)</title>"],
+  // card de teste da recuperação do progresso, no Perfil
+  ["\nrender(); showRecovered();\n</script>", "\n" + readFileSync("scripts/homologacao-teste.js", "utf8") + "\nrender(); showRecovered();\n</script>"],
   // faixa avisando que é a versão de teste
   ["<body>", '<body>\n<div style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99999;background:#e0533d;color:#fff;font:700 11px/1 sans-serif;padding:4px 10px;border-radius:0 0 8px 8px;pointer-events:none;letter-spacing:.05em">HOMOLOGAÇÃO · TUDO LIBERADO</div>'],
 ];
