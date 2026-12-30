@@ -67,7 +67,7 @@ const BLOCK6 = {
       goal: "Atender, ligar e deixar recado",
       reading: [
         {say: ["@", "Phone calls are harder: no gestures! Let's practice."], pt: "Ligações são mais difíceis: sem gestos! Vamos praticar."},
-        {dialog: [["Você", "Hi, this is Felipe from Telecon. Can I speak to Ms. Brown?"], ["Receptionist", "I'm afraid she's not available. Can I take a message?"], ["Você", "Yes, please ask her to call me back."]]},
+        {dialog: [["Você", "Hi, this is Felipe from Sunny Foods. Can I speak to Ms. Brown?"], ["Receptionist", "I'm afraid she's not available. Can I take a message?"], ["Você", "Yes, please ask her to call me back."]]},
         {ex: "Hi, this is Ana from Bluebank.", pt: "Oi, aqui é a Ana, da Bluebank."},
         {ex: "Can I speak to Mr. Lee?", pt: "Posso falar com o Sr. Lee?"},
         {ex: "Hold on a second.", pt: "Só um segundo. / Aguarde um instante."},
