@@ -3450,28 +3450,82 @@ const fresh = ()=>({profile:{mascot:null, skin:null, accessories:[]}, phases:{},
                      days:{}, history:[], review:{}, achieved:{}, stats:{answered:0, correct:0, cleared:0}, challenges:{}, items:[], tipN:0,
                      course:"en", langs:["en"], xpBy:null, tipBy:{}, mastery:{}, blockAt:{}, games:{grid:{}, sentence:{}, sudoku:{}, missao:{}, prova:{}}, missao:{}, prova:{}});
 let S = fresh(), storageOK = true;
-try{ const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); }catch(e){ storageOK = false; }
-S.stats = Object.assign({answered:0, correct:0, cleared:0}, S.stats);
-S.profile = Object.assign({mascot:null, skin:null, accessories:[]}, S.profile);
-if (!S.challenges || typeof S.challenges!=="object") S.challenges = {};
-if (!Array.isArray(S.items)) S.items = [];
-if (S.profile.mascot && !MASCOTS[S.profile.mascot]) S.profile.mascot = null;
-/* idiomas: quem já jogava continua no inglês, com todo o XP contando como inglês */
-if (!COURSES[S.course]) S.course = "en";
-if (!Array.isArray(S.langs) || !S.langs.length) S.langs = [S.course];
-S.langs = S.langs.filter(l=>COURSES[l]); if (!S.langs.includes(S.course)) S.langs.push(S.course);
-if (!S.xpBy || typeof S.xpBy!=="object") S.xpBy = {en:S.xp||0};
-if (!S.tipBy || typeof S.tipBy!=="object") S.tipBy = {en:S.tipN||0};
-setCourse(S.course);
-if (!S.mastery || typeof S.mastery!=="object") S.mastery = {};
-if (!S.games || typeof S.games!=="object") S.games = {};
-if (!S.missao || typeof S.missao!=="object") S.missao = {};
-if (!S.prova || typeof S.prova!=="object") S.prova = {};
-["grid","sentence","sudoku","missao","prova"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
-/* desbloqueio por dia: guarda o dia em que cada bloco foi concluído. Blocos já concluídos antes desta regra contam como de outro dia (nada fica travado para quem já jogava) */
-if (!S.blockAt || typeof S.blockAt!=="object") S.blockAt = {};
-Object.values(COURSES).forEach(co=>co.blocks.forEach(b=>{ if(!S.blockAt[b.id] && b.phases.every(p=>S.phases[p.id] && S.phases[p.id].stars)) S.blockAt[b.id]="0000-00-00"; }));
-function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ storageOK = false; } }
+/* proteção do progresso: a cada gravação fica também uma cópia (COPY_KEY). Ao abrir, se o progresso estiver ilegível,
+   volta a cópia; se só uma parte estiver errada, só ela é trocada. O texto danificado fica guardado em BAD_KEY e
+   nunca é apagado sem aviso. RECOVERED diz o que aconteceu: "copia" | "parte" | "perdido" | null */
+const COPY_KEY = KEY+"-copia", BAD_KEY = KEY+"-danificado";
+let RECOVERED = null;
+const isObj = v => !!v && typeof v==="object" && !Array.isArray(v);
+function readSave(raw){ try{ const d=JSON.parse(raw); return isObj(d) ? d : null; }catch(e){ return null; } }
+function badFields(d){                         // campos que não têm o tipo esperado (campo ausente é save antigo: tudo bem)
+  const f=fresh();
+  return Object.keys(f).filter(k=>{ const v=d[k], m=f[k]; if (!(k in d)) return false;
+    if (k==="last") return v!==null && typeof v!=="string";
+    if (k==="xpBy") return v!==null && !isObj(v);
+    if (Array.isArray(m)) return !Array.isArray(v);
+    if (typeof m==="number") return !Number.isFinite(v);
+    if (isObj(m)) return !isObj(v);
+    return typeof v!==typeof m; });
+}
+function cleanSave(d){                         // tira itens soltos inválidos de dentro das listas
+  ["phases","review","mastery","challenges"].forEach(k=>{ if(isObj(d[k])) Object.keys(d[k]).forEach(id=>{ if(!isObj(d[k][id])) delete d[k][id]; }); });
+  ["days","xpBy","tipBy"].forEach(k=>{ if(isObj(d[k])) Object.keys(d[k]).forEach(x=>{ if(!Number.isFinite(d[k][x])) delete d[k][x]; }); });
+  if (Array.isArray(d.history)) d.history=d.history.filter(h=>isObj(h) && typeof h.d==="string");
+  if (isObj(d.achieved)) Object.keys(d.achieved).forEach(a=>{ if(typeof d.achieved[a]!=="string") delete d.achieved[a]; });
+  if (isObj(d.profile) && !Array.isArray(d.profile.accessories)) d.profile.accessories=[];
+  if ("trainSeen" in d && !Array.isArray(d.trainSeen)) delete d.trainSeen;
+  return d;
+}
+function loadSave(){
+  S = fresh(); RECOVERED = null; let raw=null, copyRaw=null;
+  try{ raw=localStorage.getItem(KEY); copyRaw=localStorage.getItem(COPY_KEY); }catch(e){ storageOK=false; }
+  const main=raw===null?null:readSave(raw), copy=copyRaw===null?null:readSave(copyRaw);
+  if (copy) badFields(copy).forEach(k=>delete copy[k]);
+  if (main){ const bad=badFields(main);
+    bad.forEach(k=>{ if(copy && k in copy) main[k]=copy[k]; else delete main[k]; });
+    if (bad.length) RECOVERED="parte";
+    S=Object.assign(S, cleanSave(main));
+  } else if (copy){ RECOVERED="copia"; S=Object.assign(S, cleanSave(copy)); }
+  else if (raw!==null) RECOVERED="perdido";
+  if (RECOVERED && raw!==null) try{ localStorage.setItem(BAD_KEY, raw); }catch(e){}
+  S.stats = Object.assign({answered:0, correct:0, cleared:0}, S.stats);
+  S.profile = Object.assign({mascot:null, skin:null, accessories:[]}, S.profile);
+  if (!S.challenges || typeof S.challenges!=="object") S.challenges = {};
+  if (!Array.isArray(S.items)) S.items = [];
+  if (S.profile.mascot && !MASCOTS[S.profile.mascot]) S.profile.mascot = null;
+  /* idiomas: quem já jogava continua no inglês, com todo o XP contando como inglês */
+  if (!COURSES[S.course]) S.course = "en";
+  if (!Array.isArray(S.langs) || !S.langs.length) S.langs = [S.course];
+  S.langs = S.langs.filter(l=>COURSES[l]); if (!S.langs.includes(S.course)) S.langs.push(S.course);
+  if (!S.xpBy || typeof S.xpBy!=="object") S.xpBy = {en:S.xp||0};
+  if (!S.tipBy || typeof S.tipBy!=="object") S.tipBy = {en:S.tipN||0};
+  setCourse(S.course);
+  if (!S.mastery || typeof S.mastery!=="object") S.mastery = {};
+  if (!S.games || typeof S.games!=="object") S.games = {};
+  if (!S.missao || typeof S.missao!=="object") S.missao = {};
+  if (!S.prova || typeof S.prova!=="object") S.prova = {};
+  ["grid","sentence","sudoku","missao","prova"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
+  /* desbloqueio por dia: guarda o dia em que cada bloco foi concluído. Blocos já concluídos antes desta regra contam como de outro dia (nada fica travado para quem já jogava) */
+  if (!S.blockAt || typeof S.blockAt!=="object") S.blockAt = {};
+  Object.values(COURSES).forEach(co=>co.blocks.forEach(b=>{ if(!S.blockAt[b.id] && b.phases.every(p=>S.phases[p.id] && S.phases[p.id].stars)) S.blockAt[b.id]="0000-00-00"; }));
+  if (RECOVERED==="copia" || RECOVERED==="parte") persist();       // já deixa o progresso consertado
+  else if (main) try{ localStorage.setItem(COPY_KEY, raw); }catch(e){}
+}
+function persist(){ const t=JSON.stringify(S);
+  try{ localStorage.setItem(KEY, t); }catch(e){ storageOK = false; return; }
+  try{ localStorage.setItem(COPY_KEY, t); }catch(e){} }
+loadSave();
+/* aviso depois de uma recuperação (fica na tela até tocar em Entendi) */
+function showRecovered(){
+  const old=document.getElementById("recov"); if(old) old.remove(); if(!RECOVERED) return;
+  const ok=RECOVERED!=="perdido", d=document.createElement("div"); d.id="recov"; d.setAttribute("role","alert");
+  d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 32px));z-index:9000;background:var(--card,#fff);color:var(--ink,#222);border:2px solid var(--accent);border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px;line-height:1.4";
+  d.innerHTML=`<b style="display:block;font-size:16px;margin-bottom:4px">${ok?"🛟 Seu progresso foi recuperado":"⚠️ Não conseguimos ler o seu progresso"}</b>${ok
+    ?`Os dados salvos neste aparelho tinham um problema, e o Blurty consertou. Você está com ⚡ ${S.xp} XP.`
+    :"Os dados salvos neste aparelho estão danificados e não havia uma cópia boa. Você pode começar de novo; o arquivo danificado continua guardado aqui."}
+    <button class="btn" id="recovok" style="margin-top:10px">Entendi</button>`;
+  document.body.appendChild(d); document.getElementById("recovok").onclick=()=>{ RECOVERED=null; d.remove(); };
+}
 
 const dayStr = (d=new Date())=>{ const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4); return z.toISOString().slice(0,10); };
 function streakNow(){ if(!S.last) return 0; const y=dayStr(new Date(Date.now()-864e5)); return (S.last===dayStr()||S.last===y)?S.streak:0; }
@@ -11380,7 +11434,7 @@ function finishProva(){
 }
 
 
-render();
+render(); showRecovered();
 </script>
 </body>
 </html>
