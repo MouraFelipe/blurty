@@ -479,6 +479,41 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
   .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:60;animation:in .3s;max-width:90vw;text-align:center}
   .vwarn{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:60;animation:in .3s;max-width:90vw;text-align:center;pointer-events:none}
+
+  /* ----- abertura animada da fase ----- */
+  .ab-lock{overflow:hidden}
+  .ab-ov{position:fixed;inset:0;z-index:70;background:#ECE8E0;display:flex;justify-content:center;animation:in .3s ease}
+  .ab-ov.out{opacity:0;transition:opacity .25s}
+  .ab-box{position:relative;width:100%;max-width:560px;height:100%;overflow:hidden}
+  .ab-scene{position:absolute;inset:0;width:100%;height:100%}
+  .ab-sun{transition:transform 1.6s ease-in}.dusk .ab-sun{transform:translateY(480px)}
+  .ab-night{opacity:0;transition:opacity 1.4s ease}.dusk .ab-night{opacity:1}
+  .ab-shade{opacity:0;transition:opacity 1.4s ease}.dusk .ab-shade{opacity:.3}
+  .ab-win{fill:#BFE0E6;transition:fill 1.4s ease}.dusk .ab-win{fill:#FFD978}
+  .ab-me{animation:abin .9s cubic-bezier(.2,.8,.3,1) backwards}
+  @keyframes abin{from{transform:translateX(-230px)}}
+  .ab-arm{transform-box:fill-box;transform-origin:8% 92%}.talk .ab-arm{animation:hello .45s ease-in-out 4 alternate}
+  .ab-mouth{transform-box:fill-box;transform-origin:50% 0}.talk .ab-mouth{animation:abtalk .22s ease-in-out 6 alternate}
+  @keyframes abtalk{from{transform:scaleY(.45)}to{transform:scaleY(1.1)}}
+  .ab-top{position:absolute;inset:0 0 auto;padding:12px 16px;z-index:2}
+  .ab-prog{display:flex;gap:5px}.ab-prog i{flex:1;height:5px;border-radius:9px;background:rgba(38,36,31,.28);overflow:hidden}
+  .ab-prog b{display:block;height:100%;width:0;background:#fff}.ab-prog .full b{width:100%}.ab-prog .on b{width:100%;animation:abbar 3.8s linear}
+  @keyframes abbar{from{width:0}}
+  .ab-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:900}
+  .ab-row span,.ab-skip{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-size:15px}
+  .ab-skip{min-height:44px;padding:8px 20px;font-weight:900}
+  .ab-bub{position:absolute;left:16px;right:16px;padding-bottom:42px;z-index:1;animation:abpop .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+  @keyframes abpop{from{opacity:0;transform:translateY(14px) scale(.94)}}
+  .ab-txt{background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:14px 18px 16px;text-align:center}
+  .ab-txt small{display:block;color:var(--accent);font-weight:900;font-size:15px}
+  .ab-txt b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:23px;line-height:1.2;font-weight:700}.ab-txt b.big{font-size:36px;line-height:1.1;font-weight:800}
+  .ab-txt span{display:block;font-weight:800;color:var(--muted);font-size:17px;line-height:1.3;margin-top:4px}
+  .ab-tail{position:absolute;bottom:0;width:32px;height:45px;margin-left:-32px;overflow:visible}
+  .ab-tail path{fill:var(--card);stroke:var(--ink);stroke-width:3.800;stroke-linejoin:round;stroke-dasharray:0 28 400}
+  .ab-foot{position:absolute;inset:auto 0 0;padding:12px 16px 20px;z-index:2;visibility:hidden;transform:translateY(100%);transition:transform .35s ease}
+  .last .ab-foot{visibility:visible;transform:none}.last .ab-skip{visibility:hidden}
+  .ab-replay{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 14px;padding:8px 16px;border:2px solid var(--line);border-radius:99px;background:var(--card);font-weight:900;color:var(--accent)}
+  @media (prefers-reduced-motion:reduce){.ab-ov *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -579,6 +614,7 @@ if (!S.tipBy || typeof S.tipBy!=="object") S.tipBy = {en:S.tipN||0};
 setCourse(S.course);
 if (!S.mastery || typeof S.mastery!=="object") S.mastery = {};
 if (!S.games || typeof S.games!=="object") S.games = {};
+if (!S.intros || typeof S.intros!=="object") S.intros = {};   // aberturas animadas já vistas
 if (!S.missao || typeof S.missao!=="object") S.missao = {};
 if (!S.prova || typeof S.prova!=="object") S.prova = {};
 ["grid","sentence","sudoku","missao","prova"].forEach(g=>{ if(!S.games[g] || typeof S.games[g]!=="object") S.games[g] = {}; });
@@ -1042,11 +1078,12 @@ function langScreen(mode){ // mode: "first" | "change"
 }
 
 /*PARTIDA*/
+/*ABERTURA*/
 
 /* ================== sessão ================== */
 let L;
 function startPhase(id){ const {p,b}=PHASES[id];
-  L={mode:"phase", p, b, queue:p.questions.map((q,k)=>QUESTIONS[p.id+":"+k]), total:p.questions.length, n:0, mistakes:0, ok:0, xp:0}; learnCard(); }
+  L={mode:"phase", p, b, queue:p.questions.map((q,k)=>QUESTIONS[p.id+":"+k]), total:p.questions.length, n:0, mistakes:0, ok:0, xp:0}; learnCard(); if(abHas(p) && !S.intros[p.id]) openAbertura(p); }
 function startReview(){
   const ids=shuffle(myReview()).slice(0,5);
   if(!ids.length){ toast("Nada para revisar agora 🎉"); return; }
@@ -1146,10 +1183,11 @@ function learnCard(){
       <div class="kicker">${esc(b.title)} · Fase ${i+1} de ${b.phases.length}</div>
       <h2>${p.emoji} ${esc(p.title)}</h2><div class="ptitle">${esc(p.pt)}</div>
       <div class="goal"><span>🎯</span><span><small>Objetivo desta fase</small>${esc(p.goal)}</span></div>
-      ${readingHTML(p.reading)}<div class="hint">🔊 toque para ouvir e repita em voz alta</div></div>
+      ${abHas(p)?`<button class="ab-replay" id="intro">▶ Ver a abertura</button>`:""}${readingHTML(p.reading)}<div class="hint">🔊 toque para ouvir e repita em voz alta</div></div>
     <div class="foot"><button class="btn" id="go">Praticar · ${p.questions.length} exercícios</button></div></div>`;
   document.getElementById("quit").onclick=quit;
   document.getElementById("go").onclick=()=>{ sfx.tap(); nextQ(); };
+  const iv=document.getElementById("intro"); if(iv) iv.onclick=()=>{ sfx.tap(); openAbertura(p); };
   window.scrollTo(0,0);
 }
 

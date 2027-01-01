@@ -12,6 +12,11 @@ const BLOCK1 = {
     {
       id: "b1p1", title: "Greetings", pt: "Cumprimentos", emoji: "👋",
       goal: "Cumprimentar alguém e responder a “How are you?”",
+      intro: {scene: "cafe", beats: [
+        {who: "@", ex: "Good morning!", sky: "day"},
+        {who: "Maya", ex: "How are you?", sky: "day", hook: "E agora, o que responder? Você já vai descobrir."},
+        {who: "@", ex: "See you later!", sky: "dusk"}
+      ]},
       reading: [
         {say: ["@", "Hi! Let's start with the first thing everyone says: hello!"], pt: "Oi! Vamos começar pela primeira coisa que todo mundo diz: olá!"},
         {ex: "Hi!", pt: "Oi! (o mais comum no dia a dia)"},

@@ -9,6 +9,8 @@
   App.addListener("backButton", function(){
     var ov = document.querySelector(".streak-ov");
     if (ov){ var b = ov.querySelector(".btn"); if (b) b.click(); else ov.remove(); return; }
+    var ab = document.querySelector(".ab-ov:not(.out) .ab-skip");   // abertura animada: voltar = pular
+    if (ab){ ab.click(); return; }
     var q = document.getElementById("quit") || document.getElementById("back");
     if (q){ q.click(); return; }
     if (!document.querySelector(".nav")){ render(); window.scrollTo(0,0); return; }

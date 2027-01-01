@@ -19,7 +19,7 @@ try:
     print("app: IS_NATIVE =", p.evaluate("IS_NATIVE"), "| ON_SITE =", p.evaluate("ON_SITE"), "| IS_APP =", p.evaluate("IS_APP"))
     assert p.evaluate("IS_NATIVE && !ON_SITE && IS_APP")
     p.evaluate("S.profile.mascot='dino'; persist(); render()"); p.wait_for_selector(".block")
-    p.click('[data-ph="b1p1"]'); p.wait_for_selector("#go"); p.click("#go"); p.wait_for_selector("#check")
+    p.click('[data-ph="b1p1"]'); p.wait_for_selector("#go"); p.click(".ab-skip"); p.wait_for_selector(".ab-ov", state="detached"); p.click("#go"); p.wait_for_selector("#check")
     print("app: primeira fase abre normalmente")
     p.reload(); p.wait_for_selector(".block"); assert p.evaluate("S.profile.mascot") == "dino"; print("app: progresso salvo depois de reabrir")
     p.click('[data-tab="me"]'); p.wait_for_selector("#appbox"); box = p.inner_text("#appbox"); assert "usando o app" in box; print("app: perfil mostra:", box.split("\n")[0])

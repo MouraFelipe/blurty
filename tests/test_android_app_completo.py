@@ -32,7 +32,8 @@ try:
         assert p.query_selector(f'[data-tab="{t}"].on'), t
     print("navegação: Aprender, Jogos, Progresso, Conquistas e Perfil abrem")
     # uma fase do Bloco 1
-    p.click('[data-ph="b1p1"]'); p.wait_for_selector("#go"); p.click("#go"); p.wait_for_selector("#check")
+    p.click('[data-ph="b1p1"]'); p.wait_for_selector("#go"); p.evaluate(BACK); p.wait_for_selector(".ab-ov", state="detached"); assert p.query_selector("#go"), "Voltar fecha só a abertura"
+    p.click("#go"); p.wait_for_selector("#check")
     p.click(".opt"); p.click("#check"); p.wait_for_selector(".foot.ok, .foot.no"); print("fase: pergunta respondida")
     p.goto("http://localhost:8810/index.html"); p.wait_for_selector(".block"); calm(p)
     # minijogos (Fácil)

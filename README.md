@@ -59,6 +59,7 @@ O projeto também está preparado para virar app Android com Capacitor (`com.blu
 - Mascotes, cores e mensagens: `src/mascots.js`
 - Desenho dos mascotes, expressões e acessórios: `src/mascot-art.js`
 - App: `src/app.html`
+- Abertura animada da fase: `src/abertura.js` (cenas e personagens) e o campo `intro` da fase. Teste: `python tests/test_abertura.py`
 - Partida guardada e tela sem piscar: `src/partida.js`
 - Gerar o `index.html`: `python3 src/build.py`
 - Teste do Bloco 3 (fases, desafios e prêmios): `python tests/test_bloco3.py` (precisa do Playwright)
