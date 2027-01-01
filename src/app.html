@@ -499,9 +499,12 @@
   .ab-prog{display:flex;gap:5px}.ab-prog i{flex:1;height:5px;border-radius:9px;background:rgba(38,36,31,.28);overflow:hidden}
   .ab-prog b{display:block;height:100%;width:0;background:#fff}.ab-prog .full b{width:100%}.ab-prog .on b{width:100%;animation:abbar 3.8s linear}
   @keyframes abbar{from{width:0}}
-  .ab-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:900}
+  .ab-row{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:900}
   .ab-row span,.ab-skip{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-size:15px}
-  .ab-skip{min-height:44px;padding:8px 20px;font-weight:900}
+  .ab-row span{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ab-mus{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-size:18px;position:relative}
+  .ab-mus[aria-pressed=false]::after{content:"";position:absolute;left:7px;right:7px;top:18px;height:3px;border-radius:3px;background:var(--no);transform:rotate(-45deg)}
+  .ab-skip{flex:none;min-height:44px;padding:8px 20px;font-weight:900}
   .ab-bub{position:absolute;left:16px;right:16px;padding-bottom:42px;z-index:1;animation:abpop .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
   @keyframes abpop{from{opacity:0;transform:translateY(14px) scale(.94)}}
   .ab-txt{background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:14px 18px 16px;text-align:center}

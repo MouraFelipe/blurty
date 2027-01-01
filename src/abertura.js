@@ -36,6 +36,43 @@ const AB_SCENES = {
     <text x="244" y="504" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="22" fill="#5B3A26">Café</text>`}
 };
 
+/* --------- trilha: gerada na hora, sem arquivo de áudio ---------
+   Cada cena tem 2 compassos (16 colcheias) que duram exatamente o tempo dela, então a música troca junto com o desenho.
+   m = melodia, c = acordes por compasso, b = baixo (notas MIDI; 0 = pausa) */
+const AB_TUNES = {
+  in:    {m:[76,0,79,0,84,0,79,0, 74,0,79,0,83,86,0,0],  c:[[60,64,67],[59,62,67]], b:[48,43], beat:1},
+  day:   {m:[81,0,84,81,77,0,81,0, 79,0,76,79,84,0,0,0], c:[[60,65,69],[60,64,67]], b:[41,48], beat:1, birds:1},
+  ask:   {m:[81,0,0,84,0,0,88,0, 86,0,0,0,89,0,0,0],     c:[[57,60,64],[60,62,67]], b:[45,43]},
+  night: {m:[84,0,0,81,0,0,77,0, 80,0,0,84,0,0,80,0],    c:[[57,60,65],[56,60,65]], b:[41,41], soft:1, crickets:1},
+  end:   {m:[79,81,83,86,88,0,91,0, 96,0,0,0,0,0,0,0],   c:[[59,62,67],[60,64,67]], b:[43,48], beat:.5}
+};
+const abTune = (b, i) => b.last?"end":i===0?"in":b.hook?"ask":b.sky==="dusk"?"night":"day";
+function abMusic(ctx, out, name, t0){
+  const T=AB_TUNES[name], st=AB_MS/16000, hz=n=>440*2**((n-69)/12);
+  const note=(f,t,v,d,type="sine",to)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(to) o.frequency.exponentialRampToValueAtTime(to,t+d*.8);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(out); o.start(t); o.stop(t+d+.02); };
+  T.m.forEach((n,k)=>{ if(!n) return; const t=t0+k*st, d=T.soft?1.5:name==="end"&&k>7?2.2:.6; note(hz(n),t,T.soft?.2:.3,d); note(hz(n)*(T.soft?2:4),t,T.soft?.05:.07,d*.3); });   // marimba; à noite, caixinha de música
+  T.c.forEach((ch,bar)=>{ const t=t0+bar*8*st, hits=T.beat===1?[2,3,6,7]:name==="end"?[0]:[0,4];                     // acordes dedilhados
+    hits.forEach(h=>ch.forEach((n,j)=>note(hz(n),t+h*st+j*.018,T.beat===1?.07:.085,T.beat===1?.28:1.1,"triangle")));
+    (T.beat===1?[0,4]:[0]).forEach(h=>note(hz(T.b[bar]),t+h*st,.3,T.beat===1?.5:1.4,"triangle")); });
+  if(T.beat===1){ const len=ctx.sampleRate*.05|0, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len)**3;   // chocalho
+    const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=6000; hp.connect(out);
+    for(let k=0;k<16;k++){ const s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=buf; g.gain.value=k%4===2?.14:.06; s.connect(g).connect(hp); s.start(t0+k*st); } }
+  if(T.birds) [[.3,2600],[.45,3000],[2.5,2800],[2.63,3200]].forEach(([t,f])=>note(f,t0+t,.03,.12,"sine",f*1.25));
+  if(T.crickets) [.5,1.6,2.7].forEach(t=>{ for(let i=0;i<4;i++) note(4300,t0+t+i*.055,.018,.045); });
+}
+/* toca a música da cena e abaixa enquanto a frase é falada */
+function abPlay(b, i){
+  abHush(.12); if(S.abMute || !AB) return;
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume();
+    const g=actx.createGain(), t=actx.currentTime+.05, full=.42; g.connect(actx.destination);
+    g.gain.setValueAtTime(b.say?full*.4:full, t); if(b.say){ g.gain.setValueAtTime(full*.4,t+1.7); g.gain.linearRampToValueAtTime(full,t+2.3); }
+    abMusic(actx, g, abTune(b,i), t); AB.bus=g;
+  }catch(e){}
+}
+function abHush(d=.25){ const g=AB && AB.bus; if(!g) return; AB.bus=null;
+  try{ const t=actx.currentTime, v=g.gain.value; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(v,t); g.gain.linearRampToValueAtTime(0,t+d); setTimeout(()=>g.disconnect(), d*1000+60); }catch(e){} }
+
 const abPt = (p, ex) => (p.reading.find(x=>x.ex===ex)||{}).pt || "";
 const abHas = p => !!(p.intro && AB_SCENES[p.intro.scene]);
 
@@ -60,12 +97,13 @@ function openAbertura(p){
       ${sc.art}<rect class="ab-shade" y="362" width="400" height="438" fill="#2B2250"/>
       ${Object.entries(sc.people).map(([k,v])=>`<g class="ab-who" data-who="${esc(k)}"><g transform="translate(${v.x} ${v.y})">${v.art}</g></g>`).join("")}
       <g class="ab-who ab-me" data-who="@"><svg x="6" y="496" width="206" height="206"></svg></g></svg>
-    <div class="ab-top"><div class="ab-prog">${beats.map(()=>"<i><b></b></i>").join("")}</div><div class="ab-row"><span>${p.emoji} ${esc(p.pt)}</span><button class="ab-skip">Pular</button></div></div>
+    <div class="ab-top"><div class="ab-prog">${beats.map(()=>"<i><b></b></i>").join("")}</div><div class="ab-row"><span>${p.emoji} ${esc(p.pt)}</span><button class="ab-mus" aria-label="Música" aria-pressed="${!S.abMute}">🎵</button><button class="ab-skip">Pular</button></div></div>
     <div class="ab-bub" aria-live="polite"><div class="ab-txt"></div><svg class="ab-tail" viewBox="0 0 40 60"><path d="M4 0L32 0Q24 34 20 56Q14 30 4 0Z"/></svg></div>
     <div class="ab-foot"><button class="btn">Ver as frases</button></div></div>`;
   document.body.appendChild(ov); document.documentElement.classList.add("ab-lock");
   AB={p, sc, beats, ov, i:-1, t:0, seen:false, back:document.activeElement};
   ov.querySelector(".ab-skip").onclick=()=>{ sfx.tap(); closeAbertura(); };
+  ov.querySelector(".ab-mus").onclick=e=>{ S.abMute=!S.abMute; persist(); e.currentTarget.setAttribute("aria-pressed", !S.abMute); S.abMute?abHush(.12):abPlay(AB.beats[AB.i], AB.i); };
   ov.querySelector(".ab-foot .btn").onclick=()=>{ sfx.tap(); closeAbertura(); };
   ov.querySelector(".ab-scene").onclick=()=>{ if(AB && !AB.beats[AB.i].last) abGo(AB.i+1); };   // tocar na cena adianta
   abSize(); ov.querySelector(".ab-skip").focus({preventScroll:true}); abGo(0);
@@ -91,12 +129,13 @@ function abGo(i){
   t.innerHTML=`${b.kick?`<small>${esc(b.kick)}</small>`:""}<b class="${b.say||b.last?"big":""}">${esc(b.text)}</b>${b.sub?`<span>${esc(b.sub)}</span>`:""}`;
   const bub=a.ov.querySelector(".ab-bub"); bub.style.animation="none"; void bub.offsetWidth; bub.style.animation="";
   abTail();
+  abPlay(b, i);
   if(b.say) speak(b.say);
   if(b.last) a.ov.querySelector(".ab-foot .btn").focus({preventScroll:true});
   else a.t=setTimeout(()=>{ if(AB===a) abGo(i+1); }, AB_MS);
 }
 function closeAbertura(quiet){
-  if(!AB) return; const {ov,t,p,back}=AB; clearTimeout(t); AB=null;
+  if(!AB) return; const {ov,t,p,back}=AB; clearTimeout(t); abHush(); AB=null;
   document.documentElement.classList.remove("ab-lock");
   clearTimeout(VOICE.timer); const s=synth(); if(s && (s.speaking||s.pending)) try{ s.cancel(); }catch(e){}
   const tts=nativeTTS(); if(tts && tts.stop) try{ tts.stop().catch(()=>{}); }catch(e){}
@@ -109,4 +148,4 @@ addEventListener("resize", abSize);
 addEventListener("keydown", e=>{ if(!AB) return; if(e.key==="Escape") closeAbertura();
   if(e.key==="Tab"){ e.preventDefault(); const b=[...AB.ov.querySelectorAll("button")].filter(x=>x.offsetParent && getComputedStyle(x).visibility!=="hidden"); b[(b.indexOf(document.activeElement)+1)%b.length].focus(); } });
 /* saiu do app no meio: para; voltou: repete a cena atual */
-document.addEventListener("visibilitychange", ()=>{ if(!AB) return; if(document.hidden) clearTimeout(AB.t); else if(!AB.beats[AB.i].last) abGo(AB.i); });
+document.addEventListener("visibilitychange", ()=>{ if(!AB) return; if(document.hidden){ clearTimeout(AB.t); abHush(.05); } else if(!AB.beats[AB.i].last) abGo(AB.i); });

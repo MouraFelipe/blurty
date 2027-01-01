@@ -21,6 +21,13 @@ try:
     assert "I'm good, thanks. And you?" not in p.evaluate("SAID"), "a abertura não pode responder o exercício 2"
     p.click(".ab-foot .btn"); p.wait_for_selector(".ab-ov", state="detached"); assert p.query_selector("#go"), "depois da abertura vem o Aprenda"
     p.click("#intro"); p.wait_for_selector(".ab-ov"); p.click(".ab-skip"); p.wait_for_selector(".ab-ov", state="detached"); print("rever e pular ok")
+    # música: cada cena tem som e não estoura; o botão desliga e a escolha fica salva
+    picos = p.evaluate("""async()=>{ const o={}; for(const k in AB_TUNES){ const c=new OfflineAudioContext(1,44100*4,44100); abMusic(c,c.destination,k,0);
+      const d=(await c.startRendering()).getChannelData(0); let m=0; for(const v of d) m=Math.max(m,Math.abs(v)); o[k]=+m.toFixed(2); } return o; }"""); print("picos da música:", picos)
+    assert all(.1 < v*.42 + .05 and v*.42 < 1 for v in picos.values()), "música muda ou estourando"
+    p.click("#intro"); p.wait_for_function("AB && AB.bus"); p.click(".ab-mus"); assert p.evaluate("S.abMute && !AB.bus"), "botão desliga a música"
+    p.evaluate("abGo(1)"); assert not p.evaluate("AB.bus"), "continua desligada na cena seguinte"
+    p.click(".ab-mus"); assert p.evaluate("!S.abMute && !!AB.bus"); p.click(".ab-skip"); p.wait_for_selector(".ab-ov", state="detached")
     p.reload(); p.wait_for_selector(".block"); p.evaluate("startPhase('b1p1')"); assert not p.query_selector(".ab-ov"), "só toca sozinha na primeira vez"
     p.click("#go"); p.wait_for_selector("#check", state="attached")
     p.evaluate("startPhase('b1p2')"); assert not p.query_selector(".ab-ov") and not p.query_selector("#intro"), "fase sem intro continua igual"
